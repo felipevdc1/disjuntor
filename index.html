@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disjuntor, a casa que cresce</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="É noite, só tem tu em casa, e um bicho liga tudo no escuro. Segura a energia até as 06:00.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://felipevdc1.github.io/disjuntor/">
+<meta property="og:title" content="Disjuntor, a casa que cresce">
+<meta property="og:description" content="É noite, só tem tu em casa, e um bicho liga tudo no escuro. Segura a energia até as 06:00.">
+<meta property="og:image" content="https://felipevdc1.github.io/disjuntor/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090d'/%3E%3Cellipse cx='10.500' cy='16' rx='3.500' ry='5.500' fill='%23f4f7ff'/%3E%3Cellipse cx='21.500' cy='16' rx='3.500' ry='5.500' fill='%23f4f7ff'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box }
+  html, body { min-height: 100%; margin: 0; touch-action: none; background: #07090d; color: #e9e2cf; font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif }
+  body { display: flex; flex-direction: column; align-items: center }
+  #palco { position: relative; width: 100%; max-width: 1280px; aspect-ratio: 960 / 620; touch-action: none; user-select: none; -webkit-user-select: none }
+  canvas { display: block; width: 100%; height: 100% }
+  .folha { position: fixed; inset: 0; z-index: 2; display: none; overflow: auto; touch-action: pan-y; background: #07090d }
+  .folha.mostra { display: block }
+  .folha > div { max-width: 1000px; min-height: 100%; margin: auto; padding: 22px 18px 28px; display: flex; flex-direction: column; justify-content: center; gap: 12px }
+  .folha h1 { margin: 0; font-size: clamp(28px, 5vw, 50px); line-height: 1.02; letter-spacing: -.01em; text-wrap: balance }
+  .folha h2 { margin: 10px 0 0; font-size: 22px; line-height: 1.15 }
+  .folha p { margin: 0; font-size: 17px; line-height: 1.4; max-width: 44em; text-wrap: pretty }
+  .folha .fraco { color: #a9b4cb; font-size: 15px }
+  .folha [hidden] { display: none !important }
+  #ofertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+  #ofertas button { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 16px; background: #1a2130; color: #e9e2cf; border: 2px solid #39435a; font-size: 16px; line-height: 1.35 }
+  #ofertas button:hover { background: #222b3e; border-color: #ffc64a }
+  #ofertas b { font-size: 21px; line-height: 1.1; color: #ffc64a }
+  #ofertas small { font-size: 14px; color: #a9b4cb }
+  #ofertas em { margin-top: auto; padding-top: 8px; font-style: normal; color: #ff9d87 }
+  #ofertas i { display: inline-block; width: 7px; height: 17px; margin-left: 3px; background: #ff5b3d; vertical-align: -3px }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px }
+  .acoes .leve { background: none; color: #c8d2e6; border: 2px solid #39435a }
+  .acoes .leve:hover { background: #1a2130 }
+  @media (max-width: 700px) { #ofertas { grid-template-columns: minmax(0, 1fr) } .folha > div { justify-content: flex-start } #ofertas button { padding: 13px } }
+  #ajuda { z-index: 3 }
+  #ajuda .passos { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 30px }
+  #ajuda li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; align-items: start; font-size: 16px; line-height: 1.38 }
+  #ajuda li b { display: block; font-size: 19px; line-height: 1.2; color: #ffc64a }
+  #ajuda svg { width: 58px; height: 50px }
+  #ajuda #teclas { max-width: none; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 16px }
+  #teclas kbd { font: inherit; font-weight: 700; color: #14110a; background: #f3ead4; border-radius: 4px; padding: 2px 9px; margin-right: 7px }
+  #ajuda .acoes { position: sticky; bottom: 0; margin: 0; padding: 34px 0 10px; align-items: center; background: linear-gradient(#07090d00, #07090d 30px) }
+  #jMais { color: #ffc64a; font-size: 16px }
+  @media (max-width: 700px) { #ajuda .passos { grid-template-columns: minmax(0, 1fr) } }
+  button { font: inherit; color: #14110a; background: #ffc64a; border: 0; border-radius: 4px; padding: 13px 24px; font-size: 18px; cursor: pointer }
+  button:hover { background: #ffd67c } button:active { transform: translateY(1px) }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+  #toque { display: none; width: 100%; padding: 12px; gap: 12px; justify-content: flex-end }
+  #toque button { min-width: 108px; min-height: 60px; touch-action: none }
+  #toque #bLuz { background: #2a3140; color: #ffe9b8 }
+  #bAjuda { background: #1a2130; color: #c8d2e6 }
+  #palco #bAjuda { position: absolute; right: 3.1%; top: 16.1%; padding: 2px 10px; font-size: 14px }
+  #toque #bAjuda { min-width: 0; margin-right: auto; padding: 0 14px; font-size: 16px }
+  .deitado #toque #bAjuda { min-height: 48px; margin: 0 0 auto; padding: 0 }
+  #vira { display: none; margin: 0; padding: 4px 16px; color: #a9b4cb; font-size: 15px; text-align: center }
+  @media (pointer: coarse) { #toque { display: flex } body:not(.deitado) #vira { display: block } }
+  .deitado { flex-direction: row; align-items: flex-end }
+  .deitado #palco { flex: none }
+  .deitado #toque { height: 100vh; height: 100dvh; flex: 1; flex-direction: column; justify-content: flex-end; padding: 8px }
+  .deitado #toque button { min-width: 0; padding: 0; min-height: 84px }
+</style>
+</head>
+<body>
+<div id="palco">
+  <canvas id="c" aria-label="Disjuntor, protótipo jogável visto de cima"></canvas>
+</div>
+<div id="fim" class="folha" role="dialog" aria-labelledby="fT"><div>
+  <h1 id="fT"></h1><p id="fP"></p>
+  <h2 id="aT"></h2><p id="aP"></p>
+  <h2 id="oT"></h2><p id="oP" class="fraco"></p><div id="ofertas"></div>
+  <div class="acoes"><button id="bVai"></button><button id="bNada" class="leve">Não quero nada</button><button id="bComo" class="leve">Como jogar</button><button id="bCopia" class="leve">Copiar meu resultado</button><button id="bZera" class="leve">Começar outra casa</button></div>
+  <p id="fN" class="fraco"></p>
+</div></div>
+<div id="ajuda" class="folha" role="dialog" aria-labelledby="jT"><div>
+  <h1 id="jT">Como jogar</h1>
+  <p>É noite, só tem tu em casa, e um bicho anda no escuro. Acaba as tarefas antes das 06:00 sem deixar a energia cair.</p>
+  <p id="teclas"></p>
+  <ol class="passos" id="passos"></ol>
+  <p class="fraco">Isto é um teste para saber se o jogo prende, então a aparência ainda não conta. Depois de jogar umas noites, aperta em Copiar meu resultado e manda para quem te passou o link, dizendo se deu vontade de voltar amanhã.</p>
+  <div class="acoes"><button id="bEntendi"></button><span id="jMais">Tem mais, rola para baixo</span></div>
+</div></div>
+<div id="toque"><button id="bLuz">Luz</button><button id="bAgir">Usar</button></div>
+<button id="bAjuda">Como jogar</button>
+<p id="vira">Vira o celular de lado, que a casa fica maior.</p>
+<script>
+"use strict";
+// ---------- Números da regra: tudo que se ajusta está aqui ----------
+const BASE = {
+  limite: 8,          // tracinhos que a casa aguenta
+  luz: 2,             // cada cômodo aceso
+  extra: 1,           // cada coisa que o bicho liga
+  aguenta: 4,         // segundos acima do limite antes de cair
+  noite: 250,         // segundos
+  andar: 165,         // velocidade do jogador
+  bichoAnda: 105, bichoCaca: 92,
+  bichoEspera: [13, 19], // segundos entre uma travessura e outra
+  farejo: 3,          // segundos no escuro até ele começar a vir
+  castigo: 20,        // segundos perdidos quando ele te pega
+  acorda: 14,         // segundos até ele acordar, se ninguém acender nada
+};
+const SOBE = { tarefas: .5, novela: 40, pressa: .95, pressaMin: 5 }; // por noite: tarefas a mais e quanto encurta a espera dele; novela: segundos que a TV segura ele
+const N = {};         // os números desta noite: BASE, mais o que a casa tem e o que a noite trouxe
+const W = 960, H = 620, TOPO = 134, CW = 300, CH = 230, MARG = 17;
+const COMODOS = [["quarto", "Quarto", 0, 0], ["sala", "Sala", 1, 0], ["cozinha", "Cozinha", 2, 0], ["area", "Área de serviço", 2, 1], ["banheiro", "Banheiro", 1, 1], ["corredor", "Corredor", 0, 1]]
+  .map(([id, nome, c, l]) => ({ id, nome, x: 30 + c * CW, y: TOPO + l * CH }));
+const MODELO = [
+  // tarefas da noite: carga, segundos, precisa ficar no cômodo
+  { id: "ferro", nome: "Passar roupa", curto: "ferro", r: 0, x: 62, y: 58, t: 1, carga: 5, seg: 25, junto: true },
+  { id: "carregador", nome: "Carregar o celular", curto: "carregador", r: 1, x: 62, y: 52, t: 1, carga: 2, seg: 70 },
+  { id: "micro", nome: "Esquentar a janta", curto: "micro-ondas", r: 2, x: 232, y: 52, t: 1, carga: 4, seg: 20 },
+  { id: "maquina", nome: "Lavar a roupa", curto: "máquina", r: 3, x: 236, y: 56, t: 1, carga: 3, seg: 60 },
+  { id: "bomba", nome: "Encher a caixa-d'água", curto: "bomba", r: 3, x: 236, y: 178, t: 1, carga: 4, seg: 45 },
+  { id: "chuveiro", nome: "Tomar banho", curto: "chuveiro", r: 4, x: 150, y: 46, t: 1, carga: 6, seg: 30, junto: true },
+  // o que o bicho liga
+  { id: "ventilador", nome: "Ventilador", curto: "ventilador", r: 0, x: 238, y: 182 },
+  { id: "radio", nome: "Rádio", curto: "rádio", r: 1, x: 236, y: 180 },
+  { id: "batedeira", nome: "Batedeira", curto: "batedeira", r: 2, x: 62, y: 182 },
+  { id: "furadeira", nome: "Furadeira", curto: "furadeira", r: 3, x: 62, y: 182 },
+  { id: "secador", nome: "Secador", curto: "secador", r: 4, x: 62, y: 184 },
+  { id: "abajur", nome: "Abajur", curto: "abajur", r: 5, x: 236, y: 184 },
+];
+// O que chega para a casa. Uma regra só: tudo que entra, ele também sabe ligar, e gasta `carga`.
+const COISAS = [
+  { id: "airfryer", nome: "Air fryer", r: 2, x: 62, y: 56, carga: 2, faz: "A janta fica pronta na metade do tempo.", meio: "micro" },
+  { id: "passadeira", nome: "Passadeira", r: 0, x: 62, y: 184, carga: 2, faz: "Passar roupa leva a metade do tempo.", meio: "ferro" },
+  { id: "secadora", nome: "Secadora", r: 3, x: 62, y: 56, carga: 3, faz: "Lavar a roupa leva a metade do tempo.", meio: "maquina" },
+  { id: "turbo", nome: "Tomada turbo", r: 1, x: 62, y: 182, carga: 1, faz: "O celular carrega na metade do tempo.", meio: "carregador" },
+  { id: "pressurizador", nome: "Pressurizador", r: 3, x: 150, y: 184, carga: 2, faz: "A caixa-d'água enche na metade do tempo.", meio: "bomba" },
+  { id: "aquecedor", nome: "Aquecedor", r: 4, x: 238, y: 184, carga: 2, faz: "O chuveiro passa a gastar 3 em vez de 6." },
+  { id: "estabilizador", nome: "Estabilizador", r: 5, x: 62, y: 184, carga: 3, faz: "A casa aguenta 1 tracinho a mais." },
+  { id: "nobreak", nome: "Nobreak", r: 5, x: 150, y: 184, carga: 1, faz: "Passou do limite? A energia demora o dobro para cair." },
+  { id: "emergencia", nome: "Luz de emergência", r: 5, x: 226, y: 54, carga: 1, faz: "Quando cai tudo, o corredor do quadro continua aceso." },
+  { id: "tv", nome: "TV", r: 1, x: 150, y: 184, carga: 2, faz: "Liga a novela, e ele assiste por 40 segundos sem mexer em nada. Depois ela acaba e a TV desliga." },
+  { id: "camera", nome: "Câmera", r: 1, x: 236, y: 54, carga: 1, faz: "Tu vê onde ele está em qualquer cômodo escuro." },
+  { id: "esteira", nome: "Esteira", r: 0, x: 238, y: 56, carga: 2, faz: "Tu anda bem mais rápido pela casa." },
+];
+// O que a noite traz, sorteado e avisado antes.
+const DIAS = [
+  { id: "chuva", nome: "Chuva forte", diz: "a rede está fraca, e a casa aguenta 1 tracinho a menos." },
+  { id: "visita", nome: "Visita para jantar", diz: "tem uma janta a mais para esquentar." },
+  { id: "lua", nome: "Lua cheia", diz: "no escuro, ele demora o dobro para te farejar." },
+  { id: "verao", nome: "Amanhece cedo", diz: "a noite tem 30 segundos a menos." },
+  { id: "agitado", nome: "Ele está agitado", diz: "liga as coisas com mais pressa." },
+  { id: "sono", nome: "Ele dormiu demais", diz: "só acorda perto da uma da manhã." },
+  { id: "calor", nome: "Calorão", diz: "o ventilador do quarto já começa ligado, e religa toda vez que a energia volta." },
+];
+const QUADRO = { r: 5, x: 62, y: 54 };
+const abs = o => ({ x: COMODOS[o.r].x + o.x, y: COMODOS[o.r].y + o.y });
+const PORTAS = COMODOS.map((a, i) => {            // porta entre i e i+1, em volta da casa
+  const b = COMODOS[(i + 1) % 6];
+  return a.y === b.y ? { x: Math.max(a.x, b.x), y: a.y + CH / 2, v: true } : { x: a.x + CW / 2, y: Math.max(a.y, b.y), v: false };
+});
+const sorteio = ([a, b]) => a + Math.random() * (b - a);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const passosEntre = (a, b) => { const d = (b - a + 6) % 6; return d <= 3 ? d : d - 6 };
+
+const TOQUE = matchMedia("(pointer: coarse)").matches;
+// ---------- A casa, que fica guardada ----------
+const CHAVE = "disjuntor-casa", vazia = () => ({ v: 1, noite: 1, recorde: 0, tem: [], jogadas: 0, dias: [], perdidas: 0, ofertas: null, hoje: null });
+let casa = vazia(), guarda = true;
+try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && g.v === 1) casa = { ...casa, ...g } } catch (e) { }
+function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(casa)); guarda = true } catch (e) { guarda = false } }
+const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` };
+const tem = id => casa.tem.includes(id), mistura = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+function sorteiaNoite() {                        // tarefas e notícia da próxima noite; fica guardada, então recarregar não muda
+  const k = casa.noite, ids = MODELO.filter(m => m.t).map(m => m.id), q = {};
+  if (k === 1) for (const i of ["micro", "carregador", "maquina", "chuveiro"]) q[i] = 1;
+  else { let n = 4 + Math.floor((k - 1) * SOBE.tarefas); while (n > 0) for (const i of mistura(ids)) if (n-- > 0) q[i] = (q[i] || 0) + 1 }
+  const dia = k === 1 ? null : mistura(DIAS)[0].id;
+  if (dia === "visita") q.micro = (q.micro || 0) + 1;
+  casa.hoje = { q, dia };
+}
+function numeros() {
+  const k = casa.noite, dia = casa.hoje.dia, p = Math.max(SOBE.pressa ** (k - 1), SOBE.pressaMin / BASE.bichoEspera[0]) * (dia === "agitado" ? .65 : 1);
+  Object.assign(N, BASE, {
+    limite: BASE.limite + tem("estabilizador") - (dia === "chuva"), aguenta: BASE.aguenta * (tem("nobreak") ? 2 : 1), andar: BASE.andar * (tem("esteira") ? 1.25 : 1),
+    noite: BASE.noite - (dia === "verao" ? 30 : 0), farejo: BASE.farejo * (dia === "lua" ? 2 : 1), acorda: dia === "sono" ? 38 : BASE.acorda, bichoEspera: BASE.bichoEspera.map(v => v * p),
+  });
+}
+function aparelhos() {
+  const q = casa.hoje.q, meio = COISAS.filter(c => c.meio && tem(c.id)).map(c => c.meio);
+  return [...MODELO.filter(m => !m.t || q[m.id]).map(m => m.t ? { ...m, vezes: q[m.id], seg: m.seg * q[m.id] * (meio.includes(m.id) ? .5 : 1), carga: m.id === "chuveiro" && tem("aquecedor") ? 3 : m.carga } : { ...m, carga: N.extra }),
+    ...COISAS.filter(c => tem(c.id)).map(c => ({ ...c, curto: c.nome.toLowerCase().replace(/^tv$/, "TV"), nova: true }))];
+}
+
+let S;
+function nova() {
+  if (!casa.hoje) { sorteiaNoite(); salva() }
+  numeros();
+  S = {
+    t: 0, fim: null, pausa: false, energia: false, quente: 0, quedas: 0, pegou: 0, ultimaQueda: "",
+    luz: Array(6).fill(false), apar: aparelhos().map(m => ({ ...m, on: false, falta: m.seg || 0, feito: false })),
+    eu: { x: COMODOS[5].x + 112, y: COMODOS[5].y + 54, r: 5, dx: -1, dy: 0 },
+    bicho: { x: COMODOS[1].x + 205, y: COMODOS[1].y + 150, r: 1, espera: 5, alvo: null, aviso: 0, acordado: false },
+    livre: 0, escuro: 0, clarao: 0, tremor: 0, avisos: [], ligou: false, acendeu: false, desligou: false, passoSom: 0,
+  };
+}
+const carga = () => !S.energia ? 0 : S.luz.filter(Boolean).length * N.luz + S.apar.reduce((s, a) => s + (a.on ? a.carga : 0), 0);
+const faltam = () => S.apar.filter(a => a.t && !a.feito);
+const aceso = r => S.energia ? S.luz[r] : r === 5 && S.ligou && tem("emergencia");
+const tvLigada = () => S.apar.some(a => a.id === "tv" && a.on);
+function avisa(txt, x, y, cor = "#ffe9b8") { S.avisos.push({ txt, x, y, cor, v: 1.8 }) }
+
+// ---------- Ações do jogador ----------
+function perto() {
+  if (!S.energia) return S.eu.r === QUADRO.r && dist(S.eu, abs(QUADRO)) < 78 ? "quadro" : null;
+  let m = null, d = 76;
+  for (const a of S.apar) if (a.r === S.eu.r && !a.feito && (a.t || a.on || a.id === "tv")) { const k = dist(S.eu, abs(a)); if (k < d) { d = k; m = a } }
+  return m;
+}
+function agir() {
+  if (S.fim) return;
+  const p = perto();
+  if (!p) return;
+  if (p === "quadro") { S.energia = true; S.quente = 0; S.ligou = true; S.clarao = .5; som.liga(); calor(); return }
+  p.on = !p.on; som.clique(p.on); if (p.t && p.on) S.usou = true;
+  const q = abs(p);
+  if (!p.t && !p.on) { S.desligou = true; avisa("desligado", q.x, q.y - 26) }
+}
+function calor() { if (casa.hoje.dia === "calor") S.apar.find(a => a.id === "ventilador").on = true }
+function trocaLuz() {
+  if (S.fim) return;
+  if (!S.energia) { avisa("sem energia", S.eu.x, S.eu.y - 26, "#ff8a70"); som.clique(false); return }
+  S.luz[S.eu.r] = !S.luz[S.eu.r]; som.clique(S.luz[S.eu.r]);
+  if (S.luz[S.eu.r]) S.acendeu = true;
+}
+
+// ---------- Regras ----------
+const dentro = (x, y) => {
+  for (const c of COMODOS) if (x > c.x + MARG && x < c.x + CW - MARG && y > c.y + MARG && y < c.y + CH - MARG) return true;
+  for (const p of PORTAS) if (p.v ? Math.abs(x - p.x) <= MARG + 1 && Math.abs(y - p.y) < 27 : Math.abs(y - p.y) <= MARG + 1 && Math.abs(x - p.x) < 27) return true;
+  return false;
+};
+const comodoDe = (x, y) => COMODOS.findIndex(c => x >= c.x && x < c.x + CW && y >= c.y && y < c.y + CH);
+
+function derruba() {
+  const l = S.apar.filter(a => a.on).sort((a, b) => (b.carga || 1) - (a.carga || 1)).map(a => a.curto), n = S.luz.filter(Boolean).length;
+  if (n) l.push(n > 1 ? n + " luzes" : "luz");
+  S.ultimaQueda = l.join(" + ");
+  S.energia = false; S.quente = 0; S.quedas++; S.luz.fill(false); S.apar.forEach(a => a.on = false); S.tremor = .5; som.cai();
+}
+function pega() {
+  S.pegou++; S.t += N.castigo; S.livre = 3; S.clarao = 0; S.tremor = .6; som.pega();
+  S.apar.forEach(a => a.on = false); S.luz.fill(false);
+  Object.assign(S.eu, { x: COMODOS[0].x + 150, y: COMODOS[0].y + 110, r: 0 });
+  if (S.energia) { S.luz[0] = true; calor() }
+  poeBicho(3); S.bicho.espera = 9;
+  avisa(`te pegou: ${N.castigo} s perdidos`, S.eu.x, S.eu.y - 34, "#ff8a70");
+}
+function poeBicho(r) { Object.assign(S.bicho, { r, x: COMODOS[r].x + 150, y: COMODOS[r].y + 120, alvo: null }) }
+function caminho(de, para) {                     // direção na volta da casa sem passar por cômodo aceso
+  let melhor = null;
+  for (const d of [1, -1]) {
+    let r = de, n = 0, ok = true;
+    while (r !== para) { r = (r + d + 6) % 6; n++; if (aceso(r)) { ok = false; break } }
+    if (ok && (!melhor || n < melhor.n)) melhor = { d, n };
+  }
+  return melhor;
+}
+function andaBicho(p, vel, dt) {
+  const b = S.bicho, d = dist(b, p); if (d < 3) return true;
+  const k = Math.min(1, vel * dt / d); b.x += (p.x - b.x) * k; b.y += (p.y - b.y) * k;
+  const r = comodoDe(b.x, b.y); if (r >= 0) b.r = r;
+  return false;
+}
+function rumoA(r, p, vel, dt) {
+  const b = S.bicho; if (b.r === r) return andaBicho(p, vel, dt);
+  const c = caminho(b.r, r); if (!c) return null;
+  const porta = PORTAS[c.d === 1 ? b.r : (b.r + 5) % 6], prox = COMODOS[(b.r + c.d + 6) % 6];
+  const alem = porta.v ? { x: porta.x + Math.sign(prox.x + 150 - porta.x) * 22, y: porta.y } : { x: porta.x, y: porta.y + Math.sign(prox.y + 115 - porta.y) * 22 };
+  const aqui = porta.v ? Math.abs(b.y - porta.y) < 8 : Math.abs(b.x - porta.x) < 8;
+  andaBicho(aqui ? alem : { x: porta.v ? porta.x - Math.sign(prox.x + 150 - porta.x) * 24 : porta.x, y: porta.v ? porta.y : porta.y - Math.sign(prox.y + 115 - porta.y) * 24 }, vel, dt);
+  return false;
+}
+function pensaBicho(dt) {
+  const b = S.bicho;
+  if (!b.acordado) { if (S.acendeu && casa.hoje.dia !== "sono" || S.t > N.acorda) { b.acordado = true; b.espera = 2.5 } else return }
+  if (aceso(b.r)) {                              // acenderam a luz em cima dele: some para o escuro mais longe
+    const ops = COMODOS.map((_, i) => i).filter(i => !aceso(i) && i !== S.eu.r).sort((x, y) => Math.abs(passosEntre(S.eu.r, y)) - Math.abs(passosEntre(S.eu.r, x)));
+    if (ops.length) { avisa("sumiu", b.x, b.y - 16, "#9fb4d8"); poeBicho(ops[0]); b.espera = Math.max(b.espera, 5); som.some() }
+    return;
+  }
+  b.espera -= dt; b.passo = (b.passo || 0) - dt;
+  if (b.passo <= 0) { b.passo = .62; som.passo(Math.abs(passosEntre(b.r, S.eu.r))) }
+  if (S.escuro >= N.farejo && S.livre <= 0) {    // tu no escuro por tempo demais: ele vem
+    b.alvo = null;
+    if (rumoA(S.eu.r, S.eu, N.bichoCaca, dt) !== null) { if (b.r === S.eu.r && dist(b, S.eu) < 27) pega(); return }
+  }
+  if (!S.energia || b.espera > 0 || tvLigada()) return;
+  if (!b.alvo || b.alvo.on || aceso(b.alvo.r)) {
+    const ops = S.apar.filter(a => !a.t && !a.on && a.r !== S.eu.r && !aceso(a.r) && caminho(b.r, a.r));
+    if (!ops.length) { b.espera = 1; return }
+    ops.sort((x, y) => Math.abs(passosEntre(b.r, x.r)) - Math.abs(passosEntre(b.r, y.r)));
+    b.alvo = ops[Math.min(ops.length - 1, Math.random() < .6 ? 0 : 1)];
+  }
+  const r = rumoA(b.alvo.r, abs(b.alvo), N.bichoAnda, dt);
+  if (r === null) b.alvo = null;
+  else if (r) {
+    b.alvo.on = true; const q = abs(b.alvo);
+    avisa(`${b.alvo.nome} ligou sozinho`.replace(/(Batedeira|Furadeira|Air fryer|Passadeira|Secadora|Tomada turbo|Luz de emergência|TV|Câmera|Esteira) ligou sozinho/, "$1 ligou sozinha"), q.x, q.y - 28, "#ff8a70");
+    som.travessura(b.alvo.id); b.alvo = null; b.espera = sorteio(N.bichoEspera);
+  }
+}
+function passo(dt, mov) {
+  if (S.fim) return;
+  if (S.ligou || S.t > 0) S.t += dt;
+  S.livre -= dt; S.clarao = Math.max(0, S.clarao - dt); S.tremor = Math.max(0, S.tremor - dt);
+  S.avisos.forEach(a => { a.v -= dt; a.y -= 9 * dt }); S.avisos = S.avisos.filter(a => a.v > 0);
+  const m = Math.hypot(mov.x, mov.y), e = S.eu;
+  if (m > .1) {
+    const dx = mov.x / Math.max(1, m) * N.andar * dt, dy = mov.y / Math.max(1, m) * N.andar * dt;
+    if (dentro(e.x + dx, e.y)) e.x += dx; if (dentro(e.x, e.y + dy)) e.y += dy;
+    e.dx = mov.x / m; e.dy = mov.y / m; const r = comodoDe(e.x, e.y); if (r >= 0) e.r = r;
+  }
+  for (const a of S.apar) if (a.t && a.on && (!a.junto || e.r === a.r)) {
+    a.falta -= dt;
+    if (a.falta <= 0) { a.feito = true; a.on = false; const q = abs(a); avisa("feito", q.x, q.y - 28, "#9fe0a4"); som.feito() }
+  }
+  const tv = S.apar.find(a => a.id === "tv");
+  if (tv) { S.novela = tv.on ? (S.novela || 0) + dt : 0; if (S.novela >= SOBE.novela) { tv.on = false; S.novela = 0; const q = abs(tv); avisa("acabou a novela", q.x, q.y - 28, "#9fb4d8"); som.clique(false) } }
+  if (carga() > N.limite) { const antes = Math.ceil(S.quente * 2); S.quente += dt; if (Math.ceil(S.quente * 2) !== antes) som.alarme(); if (S.quente >= N.aguenta) derruba() }
+  else S.quente = Math.max(0, S.quente - dt * 2);
+  S.escuro = aceso(e.r) || !S.ligou ? 0 : S.escuro + dt;
+  pensaBicho(dt);
+  if (!faltam().length) termina(true); else if (S.t >= N.noite) termina(false);
+}
+function termina(ganhou) {
+  S.fim = ganhou ? "ganhou" : "perdeu"; som.zumbe(0);
+  const d = hojeLocal(); casa.jogadas++; if (!casa.dias.includes(d)) casa.dias.push(d);
+  const v = k => k ? k === 1 ? "1 vez" : k + " vezes" : "nenhuma vez";
+  const conta = `Quedas de energia: ${v(S.quedas)}. O bicho te pegou: ${v(S.pegou)}.` + (S.ultimaQueda ? ` Na última queda estavam ligados: ${S.ultimaQueda}.` : "");
+  const era = casa.noite;
+  if (ganhou) { casa.recorde = Math.max(casa.recorde, era); casa.noite++; casa.perdidas = 0 } else casa.perdidas++;
+  const chega = ganhou || casa.perdidas % 2 === 0, falta = COISAS.filter(c => !tem(c.id));
+  casa.ofertas = chega && falta.length ? mistura(falta).slice(0, 3).map(c => c.id) : null;
+  sorteiaNoite(); salva();
+  tela(ganhou ? `Noite ${era} vencida` : "Amanheceu antes da hora",
+    ganhou ? `Sobraram ${Math.round(N.noite - S.t)} segundos. ${conta}` : `Faltou: ${faltam().map(a => a.nome.toLowerCase()).join(", ")}. ${conta} A casa continua como estava.`, !ganhou);
+  ganhou ? som.vitoria() : som.cai();
+}
+const $ = i => document.getElementById(i);
+function listaNoite() {
+  return Object.entries(casa.hoje.q).map(([i, n]) => { const m = MODELO.find(x => x.id === i); return m.nome.toLowerCase() + (n > 1 ? ` ${n} vezes` : "") }).join(", ");
+}
+function tela(titulo, texto, perdeu) {
+  $("fT").textContent = titulo; $("fP").textContent = texto; $("fP").hidden = !texto;
+  const dia = DIAS.find(d => d.id === casa.hoje.dia), of = casa.ofertas;
+  $("aT").textContent = `Noite ${casa.noite}${dia ? ": " + dia.nome.toLowerCase() : ""}`;
+  $("aP").textContent = `${dia ? dia.diz[0].toUpperCase() + dia.diz.slice(1) + " " : ""}Para fazer: ${listaNoite()}.`;
+  $("oT").hidden = $("oP").hidden = $("ofertas").hidden = !of;
+  if (of) {
+    $("oT").textContent = perdeu ? "A vizinha teve pena e mandou uma coisa" : "Escolhe uma coisa para a casa";
+    $("oP").textContent = "Ela te ajuda todas as noites. Mas tudo que entra na casa, o bicho também sabe ligar.";
+    $("ofertas").replaceChildren(...of.map(id => {
+      const c = COISAS.find(x => x.id === id), b = document.createElement("button");
+      b.innerHTML = `<b>${c.nome}</b><small>${COMODOS[c.r].nome}</small><span>${c.faz}</span><em>Se ele ligar, gasta ${c.carga} dos ${BASE.limite} da casa${"<i></i>".repeat(c.carga)}</em>`;
+      b.onclick = () => { casa.tem.push(id); comeca() }; return b;
+    }));
+  }
+  $("bVai").hidden = !!of; $("bVai").textContent = perdeu ? "Tentar de novo" : `Começar a noite ${casa.noite}`; $("bNada").hidden = !of;
+  $("bCopia").hidden = $("bZera").hidden = !casa.jogadas; $("bCopia").textContent = "Copiar meu resultado"; $("bZera").textContent = "Começar outra casa";
+  $("fN").textContent = `Recorde da casa: ${casa.recorde ? "noite " + casa.recorde : "nenhuma noite ainda"}. ` + (casa.tem.length ? `Já tem: ${casa.tem.map(i => COISAS.find(c => c.id === i).nome).join(", ")}.` : "") + (guarda ? "" : " Este navegador não deixa guardar a casa: se fechar, ela se perde.");
+  $("fim").classList.add("mostra"); $("fim").scrollTop = 0;
+}
+// ---------- Como jogar ----------
+const risquinhos = (n, x, y, cor) => Array.from({ length: n }, (_, k) => `<rect x="${x + k * 6}" y="${y}" width="4" height="16" fill="${cor}"/>`).join("");
+const PASSOS = [
+  [`<rect x="11" y="2" width="36" height="46" rx="4" fill="#2b3345" stroke="#ff5b3d" stroke-width="2.5"/><rect x="21" y="25" width="16" height="16" fill="#ff5b3d"/>`,
+    "Liga a energia", "O quadro de luz fica no corredor, onde tu começa. Se a energia cair, volta lá e religa."],
+  [`<rect x="7" y="3" width="44" height="44" rx="5" fill="#273043" stroke="#8092b5" stroke-width="2"/>${risquinhos(4, 18, 17, "#ffc64a")}`,
+    "Faz as tarefas", "São os quadrados. Liga e espera a faixa verde encher. O ferro e o chuveiro só funcionam contigo no cômodo. Os outros funcionam sozinhos."],
+  [`<rect x="0" y="15" width="58" height="20" fill="#171d29"/><rect x="0" y="15" width="19" height="20" fill="#ffc64a"/><rect x="21" y="15" width="19" height="20" fill="#7fb2ea"/><rect x="43" y="9" width="4" height="32" fill="#ff5b3d"/>`,
+    "Não passa do risco vermelho", `A barra no alto mostra o gasto. A casa aguenta ${BASE.limite} tracinhos, e cada luz acesa gasta ${BASE.luz}. Passou do risco por ${BASE.aguenta} segundos, cai tudo.`],
+  [`<circle cx="29" cy="25" r="23" fill="#000" stroke="#39435a" stroke-width="2"/><ellipse cx="20" cy="22" rx="4.5" ry="7" fill="#f4f7ff"/><ellipse cx="38" cy="22" rx="4.5" ry="7" fill="#f4f7ff"/>`,
+    "Não fica no escuro", `O bicho não entra em cômodo aceso. No escuro, em ${BASE.farejo} segundos ele começa a vir. Se te pega, tu perde ${BASE.castigo} segundos da noite.`],
+  [`<circle cx="29" cy="25" r="22" fill="none" stroke="#ff5b3d" stroke-opacity=".5" stroke-width="2"/><circle cx="29" cy="25" r="14" fill="#ff5b3d" stroke="#ffd0c4" stroke-width="2"/>`,
+    "Desliga o que ele ligar", "Ele liga aparelhos nos cômodos escuros para gastar tua energia. Bolinha vermelha piscando é coisa dele: vai lá e desliga."],
+  [`<circle cx="29" cy="25" r="20" fill="#1c2331" stroke="#ffc64a" stroke-width="2.5"/>${risquinhos(2, 24, 17, "#ffc64a")}`,
+    "Faz a casa crescer", "Venceu a noite, escolhe um aparelho novo. Ele te ajuda para sempre, mas o bicho também sabe ligar. Perder não tira nada."],
+];
+$("passos").innerHTML = PASSOS.map(([d, t, x]) => `<li><svg viewBox="0 0 58 50" aria-hidden="true">${d}</svg><span><b>${t}</b>${x}</span></li>`).join("");
+$("teclas").innerHTML = (TOQUE ? [["Arrasta o dedo", "anda"], ["Usar", "liga e desliga"], ["Luz", "acende e apaga o cômodo"]] : [["Setas ou WASD", "anda"], ["E", "liga e desliga"], ["L", "acende e apaga a luz do cômodo"], ["M", "tira o som"]]).map(([k, v]) => `<span><kbd>${k}</kbd>${v}</span>`).join("");
+const temMais = () => { const a = $("ajuda"); $("jMais").hidden = a.scrollTop + a.clientHeight > a.scrollHeight - 24 };
+function ajuda() {
+  teclas.clear(); $("bEntendi").textContent = S.ligou || $("fim").classList.contains("mostra") ? "Voltar para o jogo" : "Começar";
+  $("ajuda").classList.add("mostra"); $("ajuda").scrollTop = 0; $("bEntendi").focus({ preventScroll: true }); temMais();
+}
+function comeca() { casa.ofertas = null; salva(); $("fim").classList.remove("mostra"); nova() }
+const resultado = () => `Disjuntor: venci até a noite ${casa.recorde}, em ${casa.jogadas} ${casa.jogadas === 1 ? "tentativa" : "tentativas"}, jogando ${casa.dias.length === 1 ? "em 1 dia" : `em ${casa.dias.length} dias diferentes`} (${casa.dias.map(d => d.slice(8) + "/" + d.slice(5, 7)).join(", ")}). Minha casa tem: ${casa.tem.map(i => COISAS.find(c => c.id === i).nome).join(", ") || "nada novo"}.`;
+
+// ---------- Som ----------
+const som = (() => {
+  let c = null, zum = null, mudo = false;
+  const abre = () => { if (!c) { try { c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(), f = c.createBiquadFilter(); zum = c.createGain(); o.type = "sawtooth"; o.frequency.value = 60; f.type = "lowpass"; f.frequency.value = 240; zum.gain.value = 0; o.connect(f).connect(zum).connect(c.destination); o.start() } catch (e) { c = null } } if (c && c.state === "suspended") c.resume() };
+  const tom = (f, d, v = .1, tipo = "sine", f2 = f, at = 0) => { if (!c || mudo) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d) };
+  const chia = (d, v, corte) => { if (!c || mudo) return; const b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = "lowpass"; f.frequency.value = corte; g.gain.value = v; s.connect(f).connect(g).connect(c.destination); s.start() };
+  return {
+    abre, muda() { mudo = !mudo; if (mudo && zum) zum.gain.value = 0; return mudo },
+    zumbe(q) { if (zum && c && !mudo) zum.gain.setTargetAtTime(q, c.currentTime, .1) },
+    clique(on) { chia(.03, .25, 5000); tom(on ? 900 : 500, .04, .05, "square") },
+    liga() { chia(.08, .5, 1800); tom(70, .3, .25, "sawtooth", 120) },
+    cai() { chia(.25, .7, 900); tom(160, .7, .3, "sawtooth", 30) },
+    pega() { chia(.5, .6, 700); tom(420, .6, .22, "sawtooth", 60) },
+    some() { chia(.3, .18, 1500) },
+    feito() { tom(520, .12, .12); tom(780, .22, .12, "sine", 780, .1) },
+    alarme() { tom(1150, .1, .09, "square") },
+    passo(d) { tom(70, .1, [.34, .2, .09, .03][Math.min(3, d)], "sine", 38) },
+    travessura(id) { chia(.35, .2, 2600); tom(id === "radio" ? 620 : 240, .4, .1, "triangle", id === "radio" ? 880 : 300) },
+    vitoria() { [392, 523, 659].forEach((f, i) => tom(f, .4, .12, "sine", f, i * .14)) },
+  };
+})();
+
+// ---------- Desenho ----------
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const FONTE = 'Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif';
+function mede() {
+  const p = document.getElementById("palco");
+  const deitado = TOQUE && innerWidth > innerHeight; document.body.classList.toggle("deitado", deitado);
+  p.style.width = Math.min(innerWidth - (deitado ? 112 : 0), (innerHeight - (TOQUE && !deitado ? 90 : 0)) * W / H, 1280) + "px";
+  const d = Math.min(2, devicePixelRatio || 1), l = p.clientWidth || W;
+  cv.width = Math.round(l * d); cv.height = Math.round(l * d * H / W);
+}
+function txt(s, x, y, tam, cor, al = "left", peso = 600) { g.font = `${peso} ${tam}px ${FONTE}`; g.textAlign = al; g.textBaseline = "middle"; g.fillStyle = cor; g.fillText(s, x, y) }
+function caixa(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r) }
+
+function desenha(agora) {
+  g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  g.fillStyle = "#07090d"; g.fillRect(0, 0, W, H);
+  g.save(); if (S.tremor > 0) g.translate((Math.random() - .5) * 12 * S.tremor, (Math.random() - .5) * 12 * S.tremor);
+  // cômodos
+  COMODOS.forEach((c, i) => {
+    const on = aceso(i), aqui = S.eu.r === i, pisca = on && S.quente > 0 && Math.sin(agora / 45) > .3;
+    if (on) { const gr = g.createRadialGradient(c.x + 150, c.y + 115, 20, c.x + 150, c.y + 115, 210); gr.addColorStop(0, pisca ? "#8d6a2c" : "#c9973f"); gr.addColorStop(1, pisca ? "#3f3119" : "#6d5126"); g.fillStyle = gr } else g.fillStyle = "#10141d";
+    g.fillRect(c.x, c.y, CW, CH);
+    txt(c.nome, c.x + 150, c.y + 116, 17, on ? "rgba(30,20,4,.62)" : aqui ? "rgba(159,180,216,.5)" : "rgba(159,180,216,.26)", "center");
+  });
+  // claridade pequena em volta do jogador
+  if (!aceso(S.eu.r)) { const r = COMODOS[S.eu.r]; g.save(); g.beginPath(); g.rect(r.x, r.y, CW, CH); g.clip(); const gr = g.createRadialGradient(S.eu.x, S.eu.y, 4, S.eu.x, S.eu.y, 92); gr.addColorStop(0, "rgba(150,175,220,.24)"); gr.addColorStop(1, "rgba(150,175,220,0)"); g.fillStyle = gr; g.fillRect(r.x, r.y, CW, CH); g.restore() }
+  // paredes e portas
+  g.strokeStyle = "#39435a"; g.lineWidth = 6; g.lineCap = "butt";
+  COMODOS.forEach(c => g.strokeRect(c.x, c.y, CW, CH));
+  PORTAS.forEach(p => { g.fillStyle = "#6a7896"; p.v ? g.fillRect(p.x - 5, p.y - 38, 10, 76) : g.fillRect(p.x - 38, p.y - 5, 76, 10); g.fillStyle = "#151b27"; p.v ? g.fillRect(p.x - 5, p.y - 32, 10, 64) : g.fillRect(p.x - 32, p.y - 5, 64, 10) });
+  // aparelhos
+  const pt = perto();
+  for (const a of S.apar) {
+    const q = abs(a), on = a.on, claro = aceso(a.r), ve = claro || on || (a.r === S.eu.r && dist(S.eu, q) < 120);
+    g.globalAlpha = ve ? 1 : a.t && !a.feito ? .5 : a.nova ? .3 : .14;
+    if (a.t) {
+      caixa(q.x - 23, q.y - 23, 46, 46, 5); g.fillStyle = a.feito ? "#23422b" : on ? "#ffc64a" : "#273043"; g.fill();
+      g.lineWidth = 2; g.strokeStyle = a.feito ? "#9fe0a4" : on ? "#fff2cc" : "#8092b5"; g.stroke();
+      if (a.feito) { g.strokeStyle = "#9fe0a4"; g.lineWidth = 4; g.beginPath(); g.moveTo(q.x - 9, q.y); g.lineTo(q.x - 2, q.y + 8); g.lineTo(q.x + 11, q.y - 8); g.stroke() }
+      else {
+        for (let k = 0; k < a.carga; k++) { g.fillStyle = on ? "#3a2705" : "#ffc64a"; g.fillRect(q.x - (a.carga * 6 - 2) / 2 + k * 6, q.y - 8, 4, 16) }
+        const p = 1 - a.falta / a.seg; if (p > 0) { g.fillStyle = "#0b0e14"; g.fillRect(q.x - 23, q.y + 27, 46, 6); g.fillStyle = "#9fe0a4"; g.fillRect(q.x - 23, q.y + 27, 46 * p, 6) }
+      }
+      const parado = on && a.junto && S.eu.r !== a.r, meia = a.vezes > 1 ? 88 : 74;
+      txt(parado ? "parado, gastando" : a.nome + (a.vezes > 1 && !a.feito ? ` ×${Math.ceil(a.falta / a.seg * a.vezes)}` : ""), Math.min(Math.max(q.x, COMODOS[a.r].x + meia), COMODOS[a.r].x + CW - meia), q.y + (a.y < 100 ? 45 : -36), 13.5, parado ? (claro ? "#8a1206" : "#ff8a70") : claro ? "#1d1405" : "#d4dcec", "center");
+    } else {
+      g.beginPath(); g.arc(q.x, q.y, 15, 0, 7); g.fillStyle = on ? "#ff5b3d" : "#1c2331"; g.fill(); g.lineWidth = 2; g.strokeStyle = on ? "#ffd0c4" : a.nova ? "#ffc64a" : "#5c6b8a"; g.stroke();
+      if (a.nova) for (let k = 0; k < a.carga; k++) { g.fillStyle = on ? "#3a0f05" : "#ffc64a"; g.fillRect(q.x - (a.carga * 5 - 2) / 2 + k * 5, q.y - 6, 3, 12) }
+      if (on) { g.strokeStyle = "rgba(255,91,61,.7)"; for (let k = 0; k < 2; k++) { g.globalAlpha = 1 - (agora / 700 + k * .5) % 1; g.beginPath(); g.arc(q.x, q.y, 16 + 26 * ((agora / 700 + k * .5) % 1), 0, 7); g.stroke() } g.globalAlpha = 1 }
+      txt(a.nome, a.nova ? Math.min(Math.max(q.x, COMODOS[a.r].x + 58), COMODOS[a.r].x + 238) : q.x, q.y + 28, 13.5, on ? "#ffb5a4" : claro ? "#1d1405" : "#8092b5", "center");
+    }
+    g.globalAlpha = 1;
+  }
+  // quadro de luz
+  const k = abs(QUADRO), caiu = !S.energia;
+  caixa(k.x - 25, k.y - 29, 50, 58, 4); g.fillStyle = "#2b3345"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = caiu ? (Math.sin(agora / 160) > 0 ? "#ff5b3d" : "#7a2f22") : "#8092b5"; g.stroke();
+  g.fillStyle = caiu ? "#ff5b3d" : "#9fe0a4"; g.fillRect(k.x - 8, caiu ? k.y + 1 : k.y - 19, 16, 18);
+  txt("Quadro de luz", k.x + 14, k.y + 42, 13.5, caiu ? "#ffb5a4" : aceso(5) ? "#1d1405" : "#8092b5", "center");
+  // bicho: só os olhos, e só perto
+  const b = S.bicho, d = Math.abs(passosEntre(b.r, S.eu.r));
+  if (b.acordado && !aceso(b.r) && (d <= 1 || tem("camera"))) {
+    g.globalAlpha = d ? .55 : 1;
+    const gr = g.createRadialGradient(b.x, b.y, 3, b.x, b.y, 34); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, 34, 0, 7); g.fill();
+    if (Math.sin(agora / 900) > -.96) { g.fillStyle = "#f4f7ff"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(b.x + s * 8, b.y - 3, 4.2, 6, 0, 0, 7); g.fill() } }
+    g.globalAlpha = 1;
+  }
+  // jogador
+  const e = S.eu; g.globalAlpha = S.livre > 0 && Math.sin(agora / 60) > 0 ? .4 : 1;
+  g.beginPath(); g.arc(e.x, e.y, 14, 0, 7); g.fillStyle = "#58c4dd"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#07090d"; g.stroke();
+  g.beginPath(); g.arc(e.x + e.dx * 7, e.y + e.dy * 7, 4, 0, 7); g.fillStyle = "#07090d"; g.fill(); g.globalAlpha = 1;
+  if (S.escuro > .3 && S.livre <= 0 && S.bicho.acordado) { const vem = S.escuro >= N.farejo; g.lineWidth = 4; g.strokeStyle = vem ? "#ff5b3d" : "#f4f7ff"; g.beginPath(); g.arc(e.x, e.y, 21, -1.57, -1.57 + 6.283 * Math.min(1, S.escuro / N.farejo)); g.stroke(); if (vem) txt("ele vem", e.x, e.y - 34, 15, "#ff8a70", "center", 700) }
+  // dica no jogador
+  let dica = null;
+  if (pt === "quadro") dica = "E  religar"; else if (pt) dica = pt.on ? "E  desligar" : `E  ligar, gasta ${pt.carga}`;
+  if (S.ligou && !S.acendeu && S.energia && !aceso(S.eu.r)) dica = "L  acende a luz daqui";
+  if (dica && TOQUE) dica = dica.replace(/^[EL]  /, "");
+  if (dica) { g.font = `600 15px ${FONTE}`; const w = g.measureText(dica).width + 20, x = Math.min(Math.max(e.x - w / 2, 34), 926 - w), y = e.y + 22 > H - 34 ? e.y - 48 : e.y + 21; caixa(x, y, w, 27, 4); g.fillStyle = "#f3ead4"; g.fill(); txt(dica, x + w / 2, y + 14, 15, "#14110a", "center") }
+  S.avisos.forEach(a => { g.globalAlpha = Math.min(1, a.v * 1.6); g.font = `700 17px ${FONTE}`; const w = g.measureText(a.txt).width / 2 + 8, x = Math.min(Math.max(a.x, 30 + w), 930 - w); g.lineWidth = 5; g.strokeStyle = "#07090d"; g.textAlign = "center"; g.textBaseline = "middle"; g.strokeText(a.txt, x, a.y); g.fillStyle = a.cor; g.fillText(a.txt, x, a.y); g.globalAlpha = 1 });
+  if (S.clarao > 0) { g.fillStyle = `rgba(255,214,124,${S.clarao})`; g.fillRect(0, TOPO, W, H - TOPO) }
+  g.restore();
+  painel(agora);
+}
+function painel(agora) {
+  const x0 = 30, y0 = 40, s = 45, h = 44, V = 14, c = carga(), estoura = c > N.limite;
+  txt(S.energia ? "Energia da casa" : "Sem energia: religue o quadro no corredor", x0, 20, 16, S.energia ? "#c8d2e6" : "#ff8a70");
+  txt(S.energia ? `${c} de ${N.limite}` : "", x0 + s * N.limite, 20, 16, estoura ? "#ff8a70" : "#ffc64a", "right", 700);
+  for (let i = 0; i < V; i++) { g.fillStyle = i < N.limite ? "#171d29" : "#241316"; g.fillRect(x0 + i * s + 1, y0, s - 2, h) }
+  const l = []; S.luz.forEach((v, i) => v && S.energia && l.push(["luz " + ["quarto", "sala", "cozinha", "área", "banheiro", "corredor"][i], N.luz, "#ffc64a"]));
+  S.apar.forEach(a => a.on && l.push([a.curto, a.carga, a.t ? "#7fb2ea" : "#ff5b3d"]));
+  let p = 0;
+  for (const [nome, q, cor] of l) {
+    if (p >= V) break; const w = Math.min(q, V - p) * s;
+    g.globalAlpha = estoura && Math.sin(agora / 60) > .2 ? .6 : 1; g.fillStyle = cor; g.fillRect(x0 + p * s + 1, y0, w - 2, h); g.globalAlpha = 1;
+    g.fillStyle = "rgba(0,0,0,.22)"; for (let k = 1; k < q && p + k < V; k++) g.fillRect(x0 + (p + k) * s - 1, y0, 2, h);
+    let t = 13; g.font = `700 ${t}px ${FONTE}`; while (t > 9 && g.measureText(nome).width > w - 5) { t -= .5; g.font = `700 ${t}px ${FONTE}` } txt(nome, x0 + p * s + w / 2, y0 + h / 2, t, "#14110a", "center", 700); p += q;
+  }
+  g.fillStyle = "#ff5b3d"; g.fillRect(x0 + N.limite * s - 2, y0 - 8, 4, h + 16);
+  if (S.quente > 0) { g.fillStyle = "#ff5b3d"; g.fillRect(x0, y0 + h + 8, V * s * S.quente / N.aguenta, 7); txt("vai cair", x0 + V * s, 20, 16, "#ff8a70", "right", 700) }
+  // relógio e tarefas
+  const min = Math.min(360, S.t / N.noite * 360), hora = `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(Math.floor(min % 60 / 10) * 10).padStart(2, "0")}`;
+  txt(hora, 930, 44, 50, min > 300 ? "#ff8a70" : "#f3ead4", "right", 700); txt(`noite ${casa.noite}, amanhece às 06:00`, 930, 80, 14, "#8d9ab5", "right");
+  const total = S.apar.filter(a => a.t).length, f = total - faltam().length;
+  txt("Tarefas", 712, 20, 14, "#8d9ab5"); txt(`${f} de ${total}`, 712, 46, 26, "#9fe0a4", "left", 700);
+  let dica = "";
+  if (!S.ligou) dica = "Aperte E no quadro de luz. Ande com as setas ou WASD.";
+  else if (!S.acendeu) dica = "O bicho não entra em cômodo aceso, e no escuro ele te acha. Aperte L.";
+  else if (casa.noite === 1 && !S.usou) dica = "Vai até um quadrado e aperta E para ligar. Os risquinhos são quanto ele gasta da barra aqui em cima.";
+  else if (!S.desligou && S.apar.some(a => !a.t && a.on)) dica = "Ele ligou uma coisa no escuro para gastar tua energia. Vai lá e desliga com E.";
+  else if (S.t < 45) dica = casa.noite === 1 ? `Acaba as ${total} tarefas antes das 06:00. Se a barra passar do risco vermelho, cai tudo.` : casa.hoje.dia ? (d => `${d.nome}: ${d.diz}`)(DIAS.find(d => d.id === casa.hoje.dia)) : "";
+  if (S.quente > 0) dica = "Passou do risco! Apaga uma luz com L ou desliga um aparelho com E, antes que a faixa vermelha encha.";
+  if (TOQUE) dica = dica.replace("aperta E para ligar", "toca em Usar").replace("uma luz com L", "uma luz").replace("um aparelho com E", "um aparelho").replace("Aperte E no", "Toque em Usar no").replace("Ande com as setas ou WASD.", "Para andar, arraste o dedo.").replace("Aperte L.", "Toque em Luz.").replace(" com E.", ".");
+  if (dica) txt(dica, x0, 114, 16, S.quente > 0 ? "#ff8a70" : "#ffe9b8");
+}
+
+// ---------- Entrada ----------
+const parado = () => $("fim").classList.contains("mostra") || $("ajuda").classList.contains("mostra");
+const teclas = new Set(), pad = { x: 0, y: 0, id: null, ox: 0, oy: 0 };
+const mov = () => ({ x: (teclas.has("d") || teclas.has("arrowright")) - (teclas.has("a") || teclas.has("arrowleft")) + pad.x, y: (teclas.has("s") || teclas.has("arrowdown")) - (teclas.has("w") || teclas.has("arrowup")) + pad.y });
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase(); if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) { if (!parado()) e.preventDefault() }
+  som.abre(); if (e.repeat) return;
+  if (parado()) return;
+  if (k === "e" || k === " ") agir(); else if (k === "l" || k === "q") trocaLuz(); else if (k === "m") som.muda(); else teclas.add(k);
+});
+addEventListener("keyup", e => teclas.delete(e.key.toLowerCase()));
+addEventListener("blur", () => { teclas.clear(); S.pausa = true }); addEventListener("focus", () => S.pausa = false);
+addEventListener("pointerdown", () => { som.abre(); S.pausa = false });
+addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || e.target.closest("button")) return; pad.id = e.pointerId; pad.ox = e.clientX; pad.oy = e.clientY });
+addEventListener("pointermove", e => { if (e.pointerId !== pad.id) return; const x = (e.clientX - pad.ox) / 34, y = (e.clientY - pad.oy) / 34, m = Math.max(1, Math.hypot(x, y)); pad.x = x / m; pad.y = y / m });
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => { if (e.pointerId === pad.id) { pad.id = null; pad.x = pad.y = 0 } });
+document.getElementById("bAgir").addEventListener("pointerdown", e => { e.preventDefault(); som.abre(); agir() });
+document.getElementById("bLuz").addEventListener("pointerdown", e => { e.preventDefault(); som.abre(); trocaLuz() });
+$("bComo").addEventListener("click", ajuda); $("bAjuda").addEventListener("click", ajuda); $("bEntendi").addEventListener("click", () => $("ajuda").classList.remove("mostra"));
+$("bVai").addEventListener("click", comeca); $("bNada").addEventListener("click", comeca);
+$("bCopia").addEventListener("click", async () => { try { await navigator.clipboard.writeText(resultado()); $("bCopia").textContent = "Copiado, agora é só colar" } catch (e) { $("fN").textContent = resultado() } });
+$("bZera").addEventListener("click", () => {     // dois toques, e o que já foi jogado continua contado
+  if ($("bZera").textContent !== "Perder esta casa?") { $("bZera").textContent = "Perder esta casa?"; return }
+  casa = { ...vazia(), jogadas: casa.jogadas, dias: casa.dias, recorde: casa.recorde }; comeca();
+});
+addEventListener("resize", () => { mede(); temMais() }); $("ajuda").addEventListener("scroll", temMais);
+
+let ultimo = 0;
+function quadro(agora) {
+  const dt = Math.min(.05, (agora - ultimo) / 1000 || 0); ultimo = agora;
+  if (!S.pausa && !parado()) passo(dt, mov());
+  if (!S.fim) som.zumbe(S.pausa || parado() ? 0 : carga() / N.limite * .05 * (S.quente > 0 ? 2 : 1));
+  desenha(agora);
+  if (S.pausa && !parado()) { g.fillStyle = "rgba(7,9,13,.6)"; g.fillRect(0, 0, W, H); txt("Pausado. Clique para voltar.", W / 2, H / 2, 28, "#f3ead4", "center") }
+  requestAnimationFrame(quadro);
+}
+nova(); mede(); requestAnimationFrame(quadro);
+(TOQUE ? $("toque") : $("palco")).prepend($("bAjuda"));
+if (casa.jogadas) tela("A casa está te esperando", "", false); else ajuda();
+window.jogo = { get S() { return S }, N, nova, passo, agir, trocaLuz, carga, aceso, abs, PORTAS, COMODOS, QUADRO, passosEntre, faltam, COISAS, DIAS, SOBE, tem, tvLigada, comeca, zera() { casa = vazia(); nova() }, get casa() { return casa } };
+</script>
+</body>
+</html>
