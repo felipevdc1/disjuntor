@@ -424,8 +424,9 @@ const cv = document.getElementById("c"), g = cv.getContext("2d");
 const FONTE = 'Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif';
 function mede() {
   const p = document.getElementById("palco");
-  const deitado = TOQUE && innerWidth > innerHeight; document.body.classList.toggle("deitado", deitado);
-  p.style.width = Math.min(innerWidth - (deitado ? 112 : 0), (innerHeight - (TOQUE && !deitado ? 90 : 0)) * W / H, 1280) + "px";
+  const { clientWidth: larg, clientHeight: alt } = document.documentElement; // innerWidth cresce junto com o que sobra para fora no celular
+  const deitado = TOQUE && larg > alt; document.body.classList.toggle("deitado", deitado);
+  p.style.width = Math.min(larg - (deitado ? 112 : 0), (alt - (TOQUE && !deitado ? 90 : 0)) * W / H, 1280) + "px";
   const d = Math.min(2, devicePixelRatio || 1), l = p.clientWidth || W;
   cv.width = Math.round(l * d); cv.height = Math.round(l * d * H / W);
 }

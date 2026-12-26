@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disjuntor, a casa que rende</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Tu faz bico em casa de madrugada, e às 06:00 vence a conta de luz. O problema é o bicho que anda no escuro.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://felipevdc1.github.io/disjuntor/moeda/">
+<meta property="og:title" content="Disjuntor, a casa que rende">
+<meta property="og:description" content="Tu faz bico em casa de madrugada, e às 06:00 vence a conta de luz. O problema é o bicho que anda no escuro.">
+<meta property="og:image" content="https://felipevdc1.github.io/disjuntor/moeda/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090d'/%3E%3Cellipse cx='10.500' cy='16' rx='3.500' ry='5.500' fill='%23f4f7ff'/%3E%3Cellipse cx='21.500' cy='16' rx='3.500' ry='5.500' fill='%23f4f7ff'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box }
+  html, body { min-height: 100%; margin: 0; touch-action: none; background: #07090d; color: #e9e2cf; font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif }
+  body { display: flex; flex-direction: column; align-items: center }
+  #palco { position: relative; width: 100%; max-width: 1280px; aspect-ratio: 960 / 620; touch-action: none; user-select: none; -webkit-user-select: none }
+  canvas { display: block; width: 100%; height: 100% }
+  .folha { position: fixed; inset: 0; z-index: 2; display: none; overflow: auto; touch-action: pan-y; background: #07090d }
+  .folha.mostra { display: block }
+  .folha > div { max-width: 1000px; min-height: 100%; margin: auto; padding: 22px 18px 28px; display: flex; flex-direction: column; justify-content: center; gap: 12px }
+  .folha h1 { margin: 0; font-size: clamp(28px, 5vw, 50px); line-height: 1.02; letter-spacing: -.01em; text-wrap: balance }
+  .folha h2 { margin: 10px 0 0; font-size: 22px; line-height: 1.15 }
+  .folha p { margin: 0; font-size: 17px; line-height: 1.4; max-width: 44em; text-wrap: pretty }
+  .folha .fraco { color: #a9b4cb; font-size: 15px }
+  .folha [hidden] { display: none !important }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px }
+  .acoes .leve { background: none; color: #c8d2e6; border: 2px solid #39435a }
+  .acoes .leve:hover { background: #1a2130 }
+  @media (max-width: 700px) { .folha > div { justify-content: flex-start } }
+  #ajuda { z-index: 3 }
+  #ajuda .passos { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 30px }
+  #ajuda li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; align-items: start; font-size: 16px; line-height: 1.38 }
+  #ajuda li b { display: block; font-size: 19px; line-height: 1.2; color: #ffc64a }
+  #ajuda svg { width: 58px; height: 50px }
+  #ajuda #teclas { max-width: none; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 16px }
+  #teclas kbd { font: inherit; font-weight: 700; color: #14110a; background: #f3ead4; border-radius: 4px; padding: 2px 9px; margin-right: 7px }
+  #ajuda .acoes { position: sticky; bottom: 0; margin: 0; padding: 34px 0 10px; align-items: center; background: linear-gradient(#07090d00, #07090d 30px) }
+  #jMais { color: #ffc64a; font-size: 16px }
+  @media (max-width: 700px) { #ajuda .passos { grid-template-columns: minmax(0, 1fr) } }
+  button { font: inherit; color: #14110a; background: #ffc64a; border: 0; border-radius: 4px; padding: 13px 24px; font-size: 18px; cursor: pointer }
+  button:hover { background: #ffd67c } button:active { transform: translateY(1px) }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+  #toque { display: none; width: 100%; padding: 12px; gap: 12px; justify-content: flex-end }
+  #toque button { min-width: 88px; padding: 6px 10px; font-size: 17px; line-height: 1.15; min-height: 60px; touch-action: none }
+  #toque #bLuz { background: #2a3140; color: #ffe9b8 }
+  #toque #bMelhora { background: #9fe0a4 }
+  #toque button:disabled { opacity: .35 }
+  #bAjuda { background: #1a2130; color: #c8d2e6 }
+  #palco #bAjuda { position: absolute; right: 3.1%; top: 16.1%; padding: 2px 10px; font-size: 14px }
+  #toque #bAjuda { min-width: 0; margin-right: auto; padding: 0 14px; font-size: 16px }
+  .deitado #toque #bAjuda { min-height: 48px; margin: 0 0 auto; padding: 0 }
+  #vira { display: none; margin: 0; padding: 4px 16px; color: #a9b4cb; font-size: 15px; text-align: center }
+  @media (pointer: coarse) { #toque { display: flex } body:not(.deitado) #vira { display: block } }
+  .deitado { flex-direction: row; align-items: flex-end }
+  .deitado #palco { flex: none }
+  .deitado #toque { height: 100vh; height: 100dvh; flex: none; width: 112px; margin-left: auto; flex-direction: column; justify-content: flex-end; padding: 8px }
+  .deitado #toque button { min-width: 0; padding: 0; min-height: 72px; font-size: 16px }
+</style>
+</head>
+<body>
+<div id="palco">
+  <canvas id="c" aria-label="Disjuntor, protótipo jogável visto de cima"></canvas>
+</div>
+<div id="fim" class="folha" role="dialog" aria-labelledby="fT"><div>
+  <h1 id="fT"></h1><p id="fP"></p>
+  <h2 id="aT"></h2><p id="aP"></p>
+  <div class="acoes"><button id="bVai"></button><button id="bComo" class="leve">Como jogar</button><button id="bCopia" class="leve">Copiar meu resultado</button><button id="bZera" class="leve">Começar outra casa</button></div>
+  <p id="fN" class="fraco"></p>
+</div></div>
+<div id="ajuda" class="folha" role="dialog" aria-labelledby="jT"><div>
+  <h1 id="jT">Como jogar</h1>
+  <p>Tu faz bico em casa de madrugada, e cada aparelho ligado rende moeda. Às 06:00 vence a conta de luz. O problema é o bicho que anda no escuro.</p>
+  <p id="teclas"></p>
+  <ol class="passos" id="passos"></ol>
+  <p class="fraco">Isto é um teste para saber se o jogo prende, então a aparência ainda não conta. Depois de jogar umas noites, aperta em Copiar meu resultado e manda para quem te passou o link, dizendo se deu vontade de voltar amanhã.</p>
+  <div class="acoes"><button id="bEntendi"></button><span id="jMais">Tem mais, rola para baixo</span></div>
+</div></div>
+<div id="toque"><button id="bLuz">Luz</button><button id="bMelhora">Melhorar</button><button id="bAgir">Usar</button></div>
+<button id="bAjuda">Como jogar</button>
+<p id="vira">Vira o celular de lado, que a casa fica maior.</p>
+<script>
+"use strict";
+// ---------- Números da regra: tudo que se ajusta está aqui ----------
+const BASE = {
+  limite: 8,          // tracinhos que a casa aguenta
+  luz: 2,             // cada cômodo aceso
+  aguenta: 4,         // segundos acima do limite antes de cair
+  noite: 180,         // segundos
+  andar: 175,         // velocidade do jogador
+  bichoAnda: 105, bichoCaca: 92,
+  bichoEspera: [12, 17], // segundos entre uma travessura e outra
+  farejo: 3,          // segundos no escuro até ele começar a vir
+  leva: .25,          // parte das moedas da mão que ele leva quando te pega
+  acorda: 14,         // segundos até ele acordar, se ninguém acender nada
+  acordaPrimeira: 40, // na primeira noite ele demora mais, para a pessoa aprender a render
+};
+const SOBE = { pressa: .95, pressaMin: 5, teima: 8 }; // pressa: a espera dele encurta por noite; teima: o que ele liga gasta o limite da casa dividido por isto
+const NIVEL = { sobe: 1.5, mais: .25, dobra: 5 };    // mais: quanto cada nível soma ao que rende; sobe: preço de cada nível; a cada tantos níveis o aparelho dobra o que rende e gasta 1 a mais
+const QUADRO_PRECO = { base: 250, sobe: 2 };         // cada tracinho a mais no limite
+const CONTA = { base: 300, sobe: 3.9, dele: .008 };    // conta de luz: base vezes a noite elevada a `sobe`; dele: quanto cada coisa que ele liga encarece a conta, por segundo
+const N = {};         // os números desta noite: BASE, mais o que a casa tem e o que a noite trouxe
+const W = 960, H = 620, TOPO = 134, CW = 300, CH = 230, MARG = 17;
+const COMODOS = [["quarto", "Quarto", 0, 0], ["sala", "Sala", 1, 0], ["cozinha", "Cozinha", 2, 0], ["area", "Área de serviço", 2, 1], ["banheiro", "Banheiro", 1, 1], ["corredor", "Corredor", 0, 1]]
+  .map(([id, nome, c, l]) => ({ id, nome, x: 30 + c * CW, y: TOPO + l * CH }));
+// O que o bicho liga: gasta e não rende.
+const MODELO = [
+  { id: "ventilador", nome: "Ventilador", curto: "ventilador", r: 0, x: 238, y: 182 },
+  { id: "radio", nome: "Rádio", curto: "rádio", r: 1, x: 236, y: 180 },
+  { id: "batedeira", nome: "Batedeira", curto: "batedeira", r: 2, x: 62, y: 182 },
+  { id: "furadeira", nome: "Furadeira", curto: "furadeira", r: 3, x: 62, y: 182 },
+  { id: "secador", nome: "Secador", curto: "secador", r: 4, x: 62, y: 184 },
+  { id: "abajur", nome: "Abajur", curto: "abajur", r: 5, x: 236, y: 184 },
+];
+// Os bicos, do mais barato para o mais caro. carga: tracinhos; rende: moedas por segundo no nível 1; nivel: preço do nível 2.
+const BICOS = [
+  { id: "geladinho", nome: "Geladinho", curto: "geladinho", r: 5, x: 226, y: 56, carga: 2, preco: 0, rende: 4, nivel: 20 },
+  { id: "costura", nome: "Costura", curto: "costura", r: 0, x: 62, y: 56, carga: 1, preco: 80, rende: 8, nivel: 30 },
+  { id: "cachorro", nome: "Banho em cachorro", curto: "cachorro", r: 4, x: 150, y: 50, carga: 4, preco: 500, rende: 24, nivel: 130 },
+  { id: "fliperama", nome: "Fliperama", curto: "fliperama", r: 1, x: 62, y: 56, carga: 3, preco: 2500, rende: 80, nivel: 600 },
+  { id: "roupa", nome: "Roupa para fora", curto: "roupa", r: 3, x: 232, y: 178, carga: 3, preco: 13000, rende: 280, nivel: 3000 },
+  { id: "coxinha", nome: "Coxinha", curto: "coxinha", r: 2, x: 232, y: 56, carga: 4, preco: 65000, rende: 1000, nivel: 15000 },
+  { id: "live", nome: "Live de madrugada", curto: "live", r: 0, x: 74, y: 182, carga: 3, preco: 320000, rende: 3600, nivel: 75000 },
+  { id: "xerox", nome: "Xerox", curto: "xerox", r: 1, x: 232, y: 56, carga: 2, preco: 1600000, rende: 13000, nivel: 380000 },
+];
+// O que a noite traz, sorteado e avisado antes.
+const DIAS = [
+  { id: "chuva", nome: "Chuva forte", diz: "a rede está fraca, e a casa aguenta 1 tracinho a menos." },
+  { id: "lua", nome: "Lua cheia", diz: "no escuro, ele demora o dobro para te farejar." },
+  { id: "agitado", nome: "Ele está agitado", diz: "liga as coisas com mais pressa." },
+  { id: "sono", nome: "Ele dormiu demais", diz: "só acorda perto da uma da manhã." },
+  { id: "calor", nome: "Calorão", diz: "o ventilador do quarto religa toda vez que a energia volta, mas o geladinho paga o triplo." },
+  { id: "procura", nome: "Fila na porta", diz: "" },
+  { id: "procura", nome: "Fila na porta", diz: "" },
+];
+const QUADRO = { r: 5, x: 62, y: 54 };
+const abs = o => ({ x: COMODOS[o.r].x + o.x, y: COMODOS[o.r].y + o.y });
+const PORTAS = COMODOS.map((a, i) => {            // porta entre i e i+1, em volta da casa
+  const b = COMODOS[(i + 1) % 6];
+  return a.y === b.y ? { x: Math.max(a.x, b.x), y: a.y + CH / 2, v: true } : { x: a.x + CW / 2, y: Math.max(a.y, b.y), v: false };
+});
+const sorteio = ([a, b]) => a + Math.random() * (b - a);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const passosEntre = (a, b) => { const d = (b - a + 6) % 6; return d <= 3 ? d : d - 6 };
+
+const TOQUE = matchMedia("(pointer: coarse)").matches;
+// ---------- A casa, que fica guardada ----------
+const CHAVE = "disjuntor-moeda", vazia = () => ({ v: 1, noite: 1, recorde: 0, moedas: 0, nv: { geladinho: 1 }, quadro: 0, ligados: [], jogadas: 0, dias: [], seg: 0, hoje: null });
+let casa = vazia(), guarda = true;
+try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && g.v === 1) casa = { ...casa, ...g } } catch (e) { }
+function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(casa)); guarda = true } catch (e) { guarda = false } }
+const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` };
+const nivel = id => casa.nv[id] || 0, dobras = n => Math.floor(n / NIVEL.dobra);
+const cru = (b, n) => b.rende * (1 + NIVEL.mais * (n - 1)) * 2 ** dobras(n);
+const rendeNo = (b, n) => cru(b, n) * (casa.hoje?.dia === "procura" && casa.hoje.qual === b.id ? 2 : casa.hoje?.dia === "calor" && b.id === "geladinho" ? 3 : 1);
+const cargaNo = (b, n) => b.carga + dobras(n);
+const preco = b => nivel(b.id) ? Math.ceil(b.nivel * NIVEL.sobe ** (nivel(b.id) - 1)) : b.preco;
+const precoQuadro = () => Math.ceil(QUADRO_PRECO.base * QUADRO_PRECO.sobe ** casa.quadro);
+const conta = (k, mais = 0) => { const v = CONTA.base * k ** CONTA.sobe * (1 + mais), z = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / z) * z };
+const vitrine = () => BICOS.filter(b => !nivel(b.id)).slice(0, 2); // só os dois próximos aparecem
+function conto(n) {                              // 1250 vira 1.250; 12500 vira 12,5 mil
+  if (n < 1e4) return Math.floor(n).toLocaleString("pt-BR");
+  const e = Math.min(5, Math.floor(Math.log10(n) / 3)), v = n / 1000 ** e;
+  return (Math.floor(v * (v < 100 ? 10 : 1)) / (v < 100 ? 10 : 1)).toLocaleString("pt-BR") + " " + ["", "mil", "mi", "bi", "tri", "quatri"][e];
+}
+function sorteiaNoite() {                        // a notícia da próxima noite fica guardada, então recarregar não muda
+  if (casa.noite === 1) { casa.hoje = { dia: null }; return }
+  const meus = BICOS.filter(b => nivel(b.id)), dia = DIAS[Math.floor(Math.random() * DIAS.length)].id;
+  casa.hoje = { dia, qual: meus[Math.floor(Math.random() * meus.length)].id };
+}
+const noticia = () => { const d = DIAS.find(d => d.id === casa.hoje.dia); return d && { nome: d.nome, diz: d.id === "procura" ? `${BICOS.find(b => b.id === casa.hoje.qual).nome} paga o dobro esta noite.` : d.diz } };
+function numeros() {
+  const k = casa.noite, dia = casa.hoje.dia, p = Math.max(SOBE.pressa ** (k - 1), SOBE.pressaMin / BASE.bichoEspera[0]) * (dia === "agitado" ? .65 : 1);
+  Object.assign(N, BASE, {
+    limite: BASE.limite + casa.quadro - (dia === "chuva"), extra: extraNo(BASE.limite + casa.quadro), farejo: BASE.farejo * (dia === "lua" ? 2 : 1),
+    acorda: k === 1 && !casa.jogadas ? BASE.acordaPrimeira : dia === "sono" ? 30 : BASE.acorda, bichoEspera: BASE.bichoEspera.map(v => v * p),
+  });
+}
+const extraNo = l => Math.max(1, Math.round(l / SOBE.teima)); // o que ele liga pesa mais numa casa que aguenta mais
+const doBico = b => ({ ...b, bico: true, on: false, carga: cargaNo(b, nivel(b.id)), chao: 0, tique: 0 });
+
+let S;
+function nova() {
+  if (!casa.hoje) { sorteiaNoite(); salva() }
+  numeros();
+  S = {
+    t: 0, fim: null, pausa: false, energia: false, quente: 0, quedas: 0, pegou: 0, ultimaQueda: "", gasto: 0, ganho: 0, levou: 0,
+    luz: Array(6).fill(false), apar: [...MODELO.map(m => ({ ...m, on: false, carga: N.extra })), ...BICOS.filter(b => nivel(b.id)).map(doBico)],
+    eu: { x: COMODOS[5].x + 112, y: COMODOS[5].y + 54, r: 5, dx: -1, dy: 0 },
+    bicho: { x: COMODOS[1].x + 205, y: COMODOS[1].y + 150, r: 1, espera: 5, alvo: null, acordado: false },
+    livre: 0, escuro: 0, clarao: 0, tremor: 0, avisos: [], voo: [], pulo: 0, combo: 0, ligou: false, acendeu: false, desligou: false, pegouMoeda: false, comprou: false,
+  };
+  for (const a of S.apar) a.queria = casa.ligados.includes(a.id);
+}
+const carga = () => !S.energia ? 0 : S.luz.filter(Boolean).length * N.luz + S.apar.reduce((s, a) => s + (a.on ? a.carga : 0), 0);
+const aceso = r => S.energia && S.luz[r];
+const rende = a => a.bico && a.on && !a.dele ? rendeNo(a, nivel(a.id)) : 0;
+const rendendo = () => S.energia ? S.apar.reduce((s, a) => s + rende(a), 0) : 0;
+const monte = a => { const q = abs(a); return { x: q.x + (a.x > 100 ? -48 : 48), y: q.y + 6 } };
+function avisa(txt, x, y, cor = "#ffe9b8") { S.avisos.push({ txt, x, y, cor, v: 1.8 }) }
+
+// ---------- Ações do jogador ----------
+function perto() {                               // o que está ao alcance da mão: quadro, aparelho ligado por ele, bico meu ou à venda
+  const alc = [["quadro", dist(S.eu, abs(QUADRO)), QUADRO.r]];
+  for (const a of S.apar) if (a.bico || a.on) alc.push([a, dist(S.eu, abs(a)), a.r]);
+  for (const b of vitrine()) alc.push([b, dist(S.eu, abs(b)), b.r]);
+  const l = alc.filter(([, d, r]) => r === S.eu.r && d < 78).sort((a, b) => a[1] - b[1]);
+  return l.length ? l[0][0] : null;
+}
+const aVenda = p => p && p !== "quadro" && !p.bico && BICOS.includes(p);
+const precoDe = p => p === "quadro" ? precoQuadro() : p && (p.bico || aVenda(p)) ? preco(BICOS.find(b => b.id === p.id)) : null;
+// Nível que faria o aparelho, com uma luz acesa, gastar mais do que a casa aguenta: sem isto dava para ficar sem renda nenhuma.
+const naoCabe = p => !!p && p !== "quadro" && cargaNo(BICOS.find(b => b.id === p.id) || p, nivel(p.id) + 1) + BASE.luz > BASE.limite + casa.quadro;
+function agir() {
+  if (S.fim) return;
+  const p = perto();
+  if (!p) return;
+  if (p === "quadro") { if (!S.energia) religa(); return }
+  if (aVenda(p)) return compra();
+  if (!S.energia) return semEnergia();
+  p.on = !p.on; p.dele = false; som.clique(p.on);
+  if (p.bico) p.queria = p.on;
+  const q = abs(p);
+  if (!p.on && !p.bico) S.desligou = true;
+  if (!p.on) avisa("desligado", q.x, q.y - 26);
+}
+function religa() {                              // no começo da noite volta ligado o que estava; depois de uma queda, é um por um
+  const comeco = !S.ligou;
+  S.energia = true; S.quente = 0; S.ligou = true; S.clarao = .5; som.liga();
+  if (casa.hoje.dia === "calor") { const v = S.apar.find(a => a.id === "ventilador"); v.on = v.dele = true }
+  const v = a => rendeNo(a, nivel(a.id));
+  if (comeco) for (const a of S.apar.filter(a => a.bico && a.queria).sort((x, y) => v(y) - v(x))) if (carga() + a.carga + N.luz <= N.limite) { a.on = true; a.dele = false }
+}
+function semEnergia() { avisa("sem energia", S.eu.x, S.eu.y - 26, "#ff8a70"); som.clique(false) }
+function compra() {
+  if (S.fim) return;
+  const p = perto(), v = precoDe(p);
+  if (v === null) return;
+  const q = abs(p === "quadro" ? QUADRO : p);
+  if (naoCabe(p)) { avisa("a casa não aguenta: melhora o quadro antes", q.x, q.y - 30, "#ff8a70"); som.clique(false); return }
+  if (casa.moedas < v) { avisa(`faltam ${conto(Math.ceil(v - casa.moedas))}`, q.x, q.y - 30, "#ff8a70"); som.clique(false); return }
+  casa.moedas -= v; S.comprou = true;
+  if (p === "quadro") { casa.quadro++; N.limite++; N.extra = extraNo(BASE.limite + casa.quadro); S.apar.forEach(a => { if (!a.bico) a.carga = N.extra }); avisa("a casa aguenta mais 1", q.x + 40, q.y - 36, "#9fe0a4"); som.melhora(3); salva(); return }
+  casa.nv[p.id] = nivel(p.id) + 1;
+  const n = nivel(p.id), b = BICOS.find(b => b.id === p.id);
+  if (n === 1) {
+    const a = doBico(b); S.apar.push(a); a.queria = true;
+    if (S.energia && carga() + a.carga <= N.limite) { a.on = true; avisa("é teu, e já está rendendo", q.x, q.y - 34, "#9fe0a4") } else avisa(S.energia ? "é teu, mas a casa não aguenta ligar" : "é teu", q.x, q.y - 34);
+    som.dobra(); S.clarao = .25;
+  } else {
+    p.carga = cargaNo(b, n);
+    if (n % NIVEL.dobra === 0) { avisa(`nível ${n}: rende o dobro, gasta 1 a mais`, q.x, q.y - 34, "#ffc64a"); som.dobra(); S.clarao = .25 } else { avisa(`nível ${n}`, q.x, q.y - 34, "#9fe0a4"); som.melhora(n % NIVEL.dobra) }
+  }
+  salva();
+}
+function trocaLuz() {
+  if (S.fim) return;
+  if (!S.energia) return semEnergia();
+  S.luz[S.eu.r] = !S.luz[S.eu.r]; som.clique(S.luz[S.eu.r]);
+  if (S.luz[S.eu.r]) S.acendeu = true;
+}
+
+// ---------- Regras ----------
+const dentro = (x, y) => {
+  for (const c of COMODOS) if (x > c.x + MARG && x < c.x + CW - MARG && y > c.y + MARG && y < c.y + CH - MARG) return true;
+  for (const p of PORTAS) if (p.v ? Math.abs(x - p.x) <= MARG + 1 && Math.abs(y - p.y) < 27 : Math.abs(y - p.y) <= MARG + 1 && Math.abs(x - p.x) < 27) return true;
+  return false;
+};
+const comodoDe = (x, y) => COMODOS.findIndex(c => x >= c.x && x < c.x + CW && y >= c.y && y < c.y + CH);
+
+function derruba() {
+  const l = S.apar.filter(a => a.on).sort((a, b) => b.carga - a.carga).map(a => a.curto), n = S.luz.filter(Boolean).length;
+  if (n) l.push(n > 1 ? n + " luzes" : "luz");
+  S.ultimaQueda = l.join(" + ");
+  S.energia = false; S.quente = 0; S.quedas++; S.luz.fill(false); S.apar.forEach(a => { a.on = a.dele = false }); S.tremor = .5; som.cai();
+}
+function pega() {
+  const leva = Math.floor(casa.moedas * N.leva); casa.moedas -= leva; S.levou += leva;
+  S.pegou++; S.livre = 3; S.clarao = 0; S.tremor = .6; som.pega();
+  S.luz.fill(false); Object.assign(S.eu, { x: COMODOS[0].x + 150, y: COMODOS[0].y + 110, r: 0 });
+  if (S.energia) S.luz[0] = true;
+  poeBicho(3); S.bicho.espera = 9;
+  avisa(leva ? `te pegou e levou ${conto(leva)}` : "te pegou", S.eu.x, S.eu.y - 34, "#ff8a70");
+}
+function poeBicho(r) { Object.assign(S.bicho, { r, x: COMODOS[r].x + 150, y: COMODOS[r].y + 120, alvo: null }) }
+function caminho(de, para) {                     // direção na volta da casa sem passar por cômodo aceso
+  let melhor = null;
+  for (const d of [1, -1]) {
+    let r = de, n = 0, ok = true;
+    while (r !== para) { r = (r + d + 6) % 6; n++; if (aceso(r)) { ok = false; break } }
+    if (ok && (!melhor || n < melhor.n)) melhor = { d, n };
+  }
+  return melhor;
+}
+function andaBicho(p, vel, dt) {
+  const b = S.bicho, d = dist(b, p); if (d < 3) return true;
+  const k = Math.min(1, vel * dt / d); b.x += (p.x - b.x) * k; b.y += (p.y - b.y) * k;
+  const r = comodoDe(b.x, b.y); if (r >= 0) b.r = r;
+  return false;
+}
+function rumoA(r, p, vel, dt) {
+  const b = S.bicho; if (b.r === r) return andaBicho(p, vel, dt);
+  const c = caminho(b.r, r); if (!c) return null;
+  const porta = PORTAS[c.d === 1 ? b.r : (b.r + 5) % 6], prox = COMODOS[(b.r + c.d + 6) % 6];
+  const alem = porta.v ? { x: porta.x + Math.sign(prox.x + 150 - porta.x) * 22, y: porta.y } : { x: porta.x, y: porta.y + Math.sign(prox.y + 115 - porta.y) * 22 };
+  const aqui = porta.v ? Math.abs(b.y - porta.y) < 8 : Math.abs(b.x - porta.x) < 8;
+  andaBicho(aqui ? alem : { x: porta.v ? porta.x - Math.sign(prox.x + 150 - porta.x) * 24 : porta.x, y: porta.v ? porta.y : porta.y - Math.sign(prox.y + 115 - porta.y) * 24 }, vel, dt);
+  return false;
+}
+function pensaBicho(dt) {
+  const b = S.bicho;
+  if (!b.acordado) { if (S.acendeu && casa.hoje.dia !== "sono" && (casa.noite > 1 || casa.jogadas) || S.t > N.acorda) { b.acordado = true; b.espera = 2.5 } else return }
+  if (aceso(b.r)) {                              // acenderam a luz em cima dele: some para o escuro mais longe
+    const ops = COMODOS.map((_, i) => i).filter(i => !aceso(i) && i !== S.eu.r).sort((x, y) => Math.abs(passosEntre(S.eu.r, y)) - Math.abs(passosEntre(S.eu.r, x)));
+    if (ops.length) { avisa("sumiu", b.x, b.y - 16, "#9fb4d8"); poeBicho(ops[0]); b.espera = Math.max(b.espera, 5); som.some() }
+    return;
+  }
+  b.espera -= dt; b.passo = (b.passo || 0) - dt;
+  if (b.passo <= 0) { b.passo = .62; som.passo(Math.abs(passosEntre(b.r, S.eu.r))) }
+  if (S.escuro >= N.farejo && S.livre <= 0) {    // tu no escuro por tempo demais: ele vem
+    b.alvo = null;
+    if (rumoA(S.eu.r, S.eu, N.bichoCaca, dt) !== null) { if (b.r === S.eu.r && dist(b, S.eu) < 27) pega(); return }
+  }
+  if (!S.energia || b.espera > 0) return;
+  if (!b.alvo || b.alvo.on || aceso(b.alvo.r)) {
+    const ops = S.apar.filter(a => !a.on && a.r !== S.eu.r && !aceso(a.r) && caminho(b.r, a.r));
+    if (!ops.length) { b.espera = 1; return }
+    ops.sort((x, y) => Math.abs(passosEntre(b.r, x.r)) - Math.abs(passosEntre(b.r, y.r)));
+    b.alvo = ops[Math.min(ops.length - 1, Math.random() < .6 ? 0 : 1)];
+  }
+  const r = rumoA(b.alvo.r, abs(b.alvo), N.bichoAnda, dt);
+  if (r === null) b.alvo = null;
+  else if (r) {
+    b.alvo.on = b.alvo.dele = true; const q = abs(b.alvo);
+    avisa(b.alvo.bico ? `${b.alvo.nome}: ele ligou` : `${b.alvo.nome} ligou sozinh${/a$/.test(b.alvo.nome) ? "a" : "o"}`, q.x, q.y - 28, "#ff8a70");
+    som.travessura(b.alvo.id); b.alvo = null; b.espera = sorteio(N.bichoEspera);
+  }
+}
+function passo(dt, mov) {
+  if (S.fim) return;
+  if (S.ligou || S.t > 0) S.t += dt;
+  S.livre -= dt; S.clarao = Math.max(0, S.clarao - dt); S.tremor = Math.max(0, S.tremor - dt);
+  S.avisos.forEach(a => { a.v -= dt; a.y -= 9 * dt }); S.avisos = S.avisos.filter(a => a.v > 0);
+  const m = Math.hypot(mov.x, mov.y), e = S.eu;
+  if (m > .1) {
+    const dx = mov.x / Math.max(1, m) * N.andar * dt, dy = mov.y / Math.max(1, m) * N.andar * dt;
+    if (dentro(e.x + dx, e.y)) e.x += dx; if (dentro(e.x, e.y + dy)) e.y += dy;
+    e.dx = mov.x / m; e.dy = mov.y / m; const r = comodoDe(e.x, e.y); if (r >= 0) e.r = r;
+  }
+  if (S.energia) S.gasto += S.apar.filter(a => a.on && a.dele).length * CONTA.dele * dt;
+  casa.seg += dt; S.pulo = Math.max(0, S.pulo - dt * 4); S.combo = Math.max(0, S.combo - dt * 1.5);
+  S.voo.forEach(m => m.v += dt / .45); S.voo = S.voo.filter(m => m.v < 1);
+  for (const a of S.apar) if (a.bico) {
+    const r = S.energia ? rende(a) : 0, q = monte(a);
+    if (r) { a.tique += dt; if (a.tique >= 1) { a.tique--; a.chao += r; a.cai = 1 } }
+    a.cai = Math.max(0, (a.cai || 0) - dt * 4);
+    if (a.chao && a.r === e.r && (dist(e, q) < 46 || dist(e, abs(a)) < 62)) {
+      casa.moedas += a.chao; S.ganho += a.chao; S.pegouMoeda = true; S.pulo = 1; S.combo = Math.min(12, S.combo + 1); som.moeda(S.combo);
+      if (S.voo.length < 40) for (let k = 0; k < Math.min(6, Math.ceil(a.chao / rendeNo(a, nivel(a.id)))); k++) S.voo.push({ x: q.x + k * 5 - 12, y: q.y - k * 3, v: -k * .09 });
+      a.chao = 0;
+    }
+  }
+  if (carga() > N.limite) { const antes = Math.ceil(S.quente * 2); S.quente += dt; if (Math.ceil(S.quente * 2) !== antes) som.alarme(); if (S.quente >= N.aguenta) derruba() }
+  else S.quente = Math.max(0, S.quente - dt * 2);
+  S.escuro = aceso(e.r) || !S.ligou || !S.bicho.acordado ? 0 : S.escuro + dt;
+  pensaBicho(dt);
+  if (N.noite - S.t < 20 && Math.ceil(N.noite - S.t) !== S.bipe) { S.bipe = Math.ceil(N.noite - S.t); som.bipe() }
+  if (S.t >= N.noite) termina();
+}
+function termina() {
+  const k = casa.noite, v = conta(k, S.gasto), pagou = casa.moedas >= v, d = hojeLocal();
+  S.fim = pagou ? "ganhou" : "perdeu"; som.zumbe(0);
+  casa.jogadas++; if (!casa.dias.includes(d)) casa.dias.push(d);
+  casa.ligados = S.apar.filter(a => a.bico && a.queria).map(a => a.id);
+  const vz = n => n === 1 ? "1 vez" : n + " vezes";
+  const extra = (S.apar.some(a => a.chao) ? ` No chão ficaram ${conto(S.apar.reduce((s, a) => s + (a.chao || 0), 0))}, que tu não pegou.` : "") + (S.quedas ? ` A energia caiu ${vz(S.quedas)}; na última estavam ligados: ${S.ultimaQueda}.` : "") + (S.pegou ? ` O bicho te pegou ${vz(S.pegou)} e levou ${conto(S.levou)}.` : "");
+  const falta = v - casa.moedas;
+  if (pagou) { casa.moedas -= v; casa.recorde = Math.max(casa.recorde, k); casa.noite++ }
+  sorteiaNoite(); salva();
+  tela(pagou ? "Conta paga" : "Não deu para pagar a conta",
+    (pagou ? `Tu juntou ${conto(S.ganho)} nesta noite, pagou ${conto(v)} e ficou com ${conto(casa.moedas)}.` : `Faltaram ${conto(Math.ceil(falta))} dos ${conto(v)}. Tu fica com as moedas e com a casa, e tenta a mesma conta de novo.`) + extra, !pagou);
+  pagou ? som.vitoria() : som.cai();
+}
+const $ = i => document.getElementById(i);
+const rendeCheia = () => BICOS.reduce((s, b) => s + (nivel(b.id) && cru(b, nivel(b.id))), 0);
+function tela(titulo, texto, perdeu) {
+  $("fT").textContent = titulo; $("fP").textContent = texto; $("fP").hidden = !texto;
+  const n = noticia(), v = vitrine()[0];
+  $("aT").textContent = `Noite ${casa.noite}${n ? ": " + n.nome.toLowerCase() : ""}`;
+  $("aP").textContent = `${n ? n.diz[0].toUpperCase() + n.diz.slice(1) + " " : ""}A conta de luz é de ${conto(conta(casa.noite))}.` + (v ? ` O próximo bico é ${v.nome}, por ${conto(v.preco)}.` : "");
+  $("bVai").textContent = perdeu ? "Tentar de novo" : `Começar a noite ${casa.noite}`;
+  $("bCopia").hidden = $("bZera").hidden = !casa.jogadas; $("bCopia").textContent = "Copiar meu resultado"; $("bZera").textContent = "Começar outra casa";
+  $("fN").textContent = `Com tudo ligado, a casa rende ${conto(rendeCheia())} por segundo. Contas pagas: ${casa.recorde}.` + (guarda ? "" : " Este navegador não deixa guardar a casa: se fechar, ela se perde.");
+  $("fim").classList.add("mostra"); $("fim").scrollTop = 0;
+}
+// ---------- Como jogar ----------
+const risquinhos = (n, x, y, cor) => Array.from({ length: n }, (_, k) => `<rect x="${x + k * 6}" y="${y}" width="4" height="16" fill="${cor}"/>`).join("");
+const ouro = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#ffc64a" stroke="#7a5410" stroke-width="2"/>`;
+const PASSOS = [
+  [`<rect x="11" y="2" width="36" height="46" rx="4" fill="#2b3345" stroke="#ff5b3d" stroke-width="2.5"/><rect x="21" y="25" width="16" height="16" fill="#ff5b3d"/>`,
+    "Liga a energia", "O quadro de luz fica no corredor, onde tu começa. Se a energia cair, tudo desliga: volta lá, religa, e depois liga os aparelhos um por um."],
+  [`<rect x="2" y="6" width="34" height="34" rx="4" fill="#ffc64a"/>${ouro(46, 38)}${ouro(39, 43)}${ouro(50, 28)}`,
+    "Pega as moedas", "Aparelho ligado solta moeda no chão a cada segundo, mesmo no escuro e sem ti. Passa perto para pegar."],
+  [`<path d="M29 4 L48 25 H37 V46 H21 V25 H10 Z" fill="#9fe0a4"/>`,
+    "Compra e melhora", `Cada nível rende mais. A cada ${NIVEL.dobra} níveis, o aparelho dobra o que rende e gasta 1 tracinho a mais. O quadro de luz também melhora, e a casa aguenta mais.`],
+  [`<rect x="0" y="15" width="58" height="20" fill="#171d29"/><rect x="0" y="15" width="19" height="20" fill="#f3ead4"/><rect x="21" y="15" width="19" height="20" fill="#ffc64a"/><rect x="43" y="9" width="4" height="32" fill="#ff5b3d"/>`,
+    "Não passa do risco vermelho", `A casa aguenta ${BASE.limite} tracinhos no começo, e cada luz acesa gasta ${BASE.luz}. Passou do risco por ${BASE.aguenta} segundos, cai tudo.`],
+  [`<circle cx="29" cy="25" r="23" fill="#000" stroke="#39435a" stroke-width="2"/><ellipse cx="20" cy="22" rx="4.5" ry="7" fill="#f4f7ff"/><ellipse cx="38" cy="22" rx="4.5" ry="7" fill="#f4f7ff"/>`,
+    "Cuidado com o bicho", "Ele liga coisas nos cômodos escuros, e tudo que está vermelho gasta tua energia e encarece a conta. Vai lá e desliga. Ele não entra na luz. No escuro ele te pega e leva 1 de cada 4 moedas da tua mão."],
+  [`<rect x="13" y="2" width="32" height="46" fill="#f3ead4"/><rect x="18" y="9" width="22" height="4" fill="#14110a"/><rect x="18" y="18" width="14" height="3" fill="#8d8570"/><rect x="18" y="25" width="18" height="3" fill="#8d8570"/><rect x="18" y="35" width="22" height="7" fill="#ff5b3d"/>`,
+    "Paga a conta às 06:00", "Só vale a moeda que está na tua mão. Pagou, vem outra noite e uma conta maior. Não pagou, tu não perde nada e tenta de novo."],
+];
+$("passos").innerHTML = PASSOS.map(([d, t, x]) => `<li><svg viewBox="0 0 58 50" aria-hidden="true">${d}</svg><span><b>${t}</b>${x}</span></li>`).join("");
+$("teclas").innerHTML = (TOQUE ? [["Arrasta o dedo", "anda"], ["Usar", "liga, desliga e compra"], ["Melhorar", "sobe o nível"], ["Luz", "acende e apaga o cômodo"]] : [["Setas ou WASD", "anda"], ["E", "liga, desliga e compra"], ["Q", "melhora"], ["L", "acende e apaga a luz do cômodo"], ["M", "tira o som"]]).map(([k, v]) => `<span><kbd>${k}</kbd>${v}</span>`).join("");
+const temMais = () => { const a = $("ajuda"); $("jMais").hidden = a.scrollTop + a.clientHeight > a.scrollHeight - 24 };
+function ajuda() {
+  teclas.clear(); $("bEntendi").textContent = S.ligou || $("fim").classList.contains("mostra") ? "Voltar para o jogo" : "Começar";
+  $("ajuda").classList.add("mostra"); $("ajuda").scrollTop = 0; $("bEntendi").focus({ preventScroll: true }); temMais();
+}
+function comeca() { salva(); $("fim").classList.remove("mostra"); nova() }
+const resultado = () => `Disjuntor com moeda: paguei ${casa.recorde} ${casa.recorde === 1 ? "conta" : "contas"} em ${casa.jogadas} ${casa.jogadas === 1 ? "noite" : "noites"}, jogando ${Math.max(1, Math.round(casa.seg / 60))} min ${casa.dias.length === 1 ? "em 1 dia" : `em ${casa.dias.length} dias diferentes`} (${casa.dias.map(d => d.slice(8) + "/" + d.slice(5, 7)).join(", ")}). Minha casa rende ${conto(rendeCheia())} por segundo: ${BICOS.filter(b => nivel(b.id)).map(b => `${b.nome} ${nivel(b.id)}`).join(", ")}.`;
+
+// ---------- Som ----------
+const som = (() => {
+  let c = null, zum = null, mudo = false;
+  const abre = () => { if (!c) { try { c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(), f = c.createBiquadFilter(); zum = c.createGain(); o.type = "sawtooth"; o.frequency.value = 60; f.type = "lowpass"; f.frequency.value = 240; zum.gain.value = 0; o.connect(f).connect(zum).connect(c.destination); o.start() } catch (e) { c = null } } if (c && c.state === "suspended") c.resume() };
+  const tom = (f, d, v = .1, tipo = "sine", f2 = f, at = 0) => { if (!c || mudo) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d) };
+  const chia = (d, v, corte) => { if (!c || mudo) return; const b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = "lowpass"; f.frequency.value = corte; g.gain.value = v; s.connect(f).connect(g).connect(c.destination); s.start() };
+  return {
+    abre, muda() { mudo = !mudo; if (mudo && zum) zum.gain.value = 0; return mudo },
+    zumbe(q) { if (zum && c && !mudo) zum.gain.setTargetAtTime(q, c.currentTime, .1) },
+    clique(on) { chia(.03, .25, 5000); tom(on ? 900 : 500, .04, .05, "square") },
+    liga() { chia(.08, .5, 1800); tom(70, .3, .25, "sawtooth", 120) },
+    cai() { chia(.25, .7, 900); tom(160, .7, .3, "sawtooth", 30) },
+    pega() { chia(.5, .6, 700); tom(420, .6, .22, "sawtooth", 60) },
+    some() { chia(.3, .18, 1500) },
+    moeda(k) { const f = 660 * 2 ** (k / 12); tom(f, .07, .07, "square"); tom(f * 1.5, .16, .06, "square", f * 1.5, .06) },
+    melhora(k) { const f = 392 * 2 ** (k / 6); tom(f, .1, .12, "triangle"); tom(f * 1.5, .2, .12, "triangle", f * 1.5, .08) },
+    dobra() { [523, 659, 784, 1047].forEach((f, i) => tom(f, .28, .12, "triangle", f, i * .07)) },
+    bipe() { tom(880, .06, .05, "square") },
+    alarme() { tom(1150, .1, .09, "square") },
+    passo(d) { tom(70, .1, [.34, .2, .09, .03][Math.min(3, d)], "sine", 38) },
+    travessura(id) { chia(.35, .2, 2600); tom(id === "radio" ? 620 : 240, .4, .1, "triangle", id === "radio" ? 880 : 300) },
+    vitoria() { [392, 523, 659].forEach((f, i) => tom(f, .4, .12, "sine", f, i * .14)) },
+  };
+})();
+
+// ---------- Desenho ----------
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const FONTE = 'Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif';
+function mede() {
+  const p = document.getElementById("palco");
+  const { clientWidth: larg, clientHeight: alt } = document.documentElement; // innerWidth cresce junto com o que sobra para fora no celular
+  const deitado = TOQUE && larg > alt; document.body.classList.toggle("deitado", deitado);
+  p.style.width = Math.min(larg - (deitado ? 112 : 0), (alt - (TOQUE && !deitado ? 90 : 0)) * W / H, 1280) + "px";
+  const d = Math.min(2, devicePixelRatio || 1), l = p.clientWidth || W;
+  cv.width = Math.round(l * d); cv.height = Math.round(l * d * H / W);
+}
+function txt(s, x, y, tam, cor, al = "left", peso = 600) { g.font = `${peso} ${tam}px ${FONTE}`; g.textAlign = al; g.textBaseline = "middle"; g.fillStyle = cor; g.fillText(s, x, y) }
+function caixa(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r) }
+
+function desenha(agora) {
+  g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  g.fillStyle = "#07090d"; g.fillRect(0, 0, W, H);
+  g.save(); if (S.tremor > 0) g.translate((Math.random() - .5) * 12 * S.tremor, (Math.random() - .5) * 12 * S.tremor);
+  // cômodos
+  COMODOS.forEach((c, i) => {
+    const on = aceso(i), aqui = S.eu.r === i, pisca = on && S.quente > 0 && Math.sin(agora / 45) > .3;
+    if (on) { const gr = g.createRadialGradient(c.x + 150, c.y + 115, 20, c.x + 150, c.y + 115, 210); gr.addColorStop(0, pisca ? "#8d6a2c" : "#c9973f"); gr.addColorStop(1, pisca ? "#3f3119" : "#6d5126"); g.fillStyle = gr } else g.fillStyle = "#10141d";
+    g.fillRect(c.x, c.y, CW, CH);
+    txt(c.nome, c.x + 150, c.y + 116, 17, on ? "rgba(30,20,4,.62)" : aqui ? "rgba(159,180,216,.5)" : "rgba(159,180,216,.26)", "center");
+  });
+  // claridade pequena em volta do jogador
+  if (!aceso(S.eu.r)) { const r = COMODOS[S.eu.r]; g.save(); g.beginPath(); g.rect(r.x, r.y, CW, CH); g.clip(); const gr = g.createRadialGradient(S.eu.x, S.eu.y, 4, S.eu.x, S.eu.y, 92); gr.addColorStop(0, "rgba(150,175,220,.24)"); gr.addColorStop(1, "rgba(150,175,220,0)"); g.fillStyle = gr; g.fillRect(r.x, r.y, CW, CH); g.restore() }
+  // paredes e portas
+  g.strokeStyle = "#39435a"; g.lineWidth = 6; g.lineCap = "butt";
+  COMODOS.forEach(c => g.strokeRect(c.x, c.y, CW, CH));
+  PORTAS.forEach(p => { g.fillStyle = "#6a7896"; p.v ? g.fillRect(p.x - 5, p.y - 38, 10, 76) : g.fillRect(p.x - 38, p.y - 5, 76, 10); g.fillStyle = "#151b27"; p.v ? g.fillRect(p.x - 5, p.y - 32, 10, 64) : g.fillRect(p.x - 32, p.y - 5, 64, 10) });
+  // aparelhos
+  const pt = perto(), pulsa = .5 + .5 * Math.sin(agora / 190);
+  for (const b of vitrine()) {                   // à venda: contorno e preço
+    const q = abs(b), da = casa.moedas >= b.preco, claro = aceso(b.r);
+    g.globalAlpha = da ? 1 : claro ? .8 : .45; caixa(q.x - 23, q.y - 23, 46, 46, 5); g.setLineDash([5, 5]); g.lineWidth = 2; g.strokeStyle = claro ? "#1d1405" : da ? "#ffc64a" : "#8092b5"; g.stroke(); g.setLineDash([]);
+    if (da) { g.globalAlpha = .12 + .2 * pulsa; g.fillStyle = claro ? "#fff2cc" : "#ffc64a"; g.fill(); g.globalAlpha = 1 }
+    nomeia(b, b.nome, claro ? "#1d1405" : da ? "#ffc64a" : "#a9b4cb");
+    const s = conto(b.preco); txt(s, q.x, q.y, s.length > 5 ? 12 : 15, claro ? "#1d1405" : da ? "#ffc64a" : "#c8d2e6", "center", 700);
+    g.globalAlpha = 1;
+  }
+  for (const a of S.apar) {
+    const q = abs(a), on = a.on, claro = aceso(a.r), ve = claro || on || (a.r === S.eu.r && dist(S.eu, q) < 120);
+    g.globalAlpha = ve ? 1 : a.bico ? .6 : .14;
+    if (a.bico) {
+      const n = nivel(a.id), da = casa.moedas >= precoDe(a) && !naoCabe(a), inc = 1 + .12 * (a.cai || 0);
+      g.save(); g.translate(q.x, q.y); g.scale(inc, inc);
+      caixa(-23, -23, 46, 46, 5); g.fillStyle = on ? a.dele ? "#ff5b3d" : "#ffc64a" : "#273043"; g.fill(); g.lineWidth = 2; g.strokeStyle = on ? "#fff2cc" : "#8092b5"; g.stroke();
+      const w = Math.min(6, 40 / a.carga); for (let k = 0; k < a.carga; k++) { g.fillStyle = on ? "#3a2705" : "#ffc64a"; g.fillRect(-(a.carga * w - w / 3) / 2 + k * w, -12, w * .66, 15) }
+      for (let k = 0; k < NIVEL.dobra; k++) { g.beginPath(); g.arc(-14 + k * 7, 13, 2.4, 0, 7); g.fillStyle = k < n % NIVEL.dobra ? on ? "#3a2705" : "#ffc64a" : on ? "rgba(58,39,5,.25)" : "#3d4963"; g.fill() }
+      g.restore();
+      nomeia(a, `${a.nome} ${n}`, claro ? "#1d1405" : "#d4dcec");
+      if (da) seta(q.x + (a.x > 100 ? 35 : -35), q.y - 1 - 3 * pulsa, claro);
+      g.globalAlpha = 1;
+      if (a.chao) {
+        const m = monte(a), k = Math.min(14, Math.ceil(a.chao / rendeNo(a, n)));
+        for (let i = 0; i < k; i++) dinheiro(m.x + (i % 4 - 1.5) * 9 + (i > 7 ? 4 : 0), m.y + 10 - Math.floor(i / 4) * 6 - (i === k - 1 ? 14 * (a.cai || 0) : 0), 6);
+        if (a.chao >= 10) txt(conto(a.chao), m.x, m.y - 22, 13, claro ? "#1d1405" : "#ffc64a", "center", 700);
+      }
+    } else {
+      g.beginPath(); g.arc(q.x, q.y, 15, 0, 7); g.fillStyle = on ? "#ff5b3d" : "#1c2331"; g.fill(); g.lineWidth = 2; g.strokeStyle = on ? "#ffd0c4" : "#5c6b8a"; g.stroke();
+      txt(a.nome, q.x, q.y + 28, 13.5, on ? "#ffb5a4" : claro ? "#1d1405" : "#8092b5", "center");
+    }
+    if (on && (!a.bico || a.dele)) { g.strokeStyle = "rgba(255,91,61,.7)"; g.lineWidth = 2; for (let k = 0; k < 2; k++) { g.globalAlpha = 1 - (agora / 700 + k * .5) % 1; g.beginPath(); g.arc(q.x, q.y, 18 + 28 * ((agora / 700 + k * .5) % 1), 0, 7); g.stroke() } }
+    g.globalAlpha = 1;
+  }
+  // quadro de luz
+  const k = abs(QUADRO), caiu = !S.energia;
+  caixa(k.x - 25, k.y - 29, 50, 58, 4); g.fillStyle = "#2b3345"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = caiu ? (Math.sin(agora / 160) > 0 ? "#ff5b3d" : "#7a2f22") : "#8092b5"; g.stroke();
+  g.fillStyle = caiu ? "#ff5b3d" : "#9fe0a4"; g.fillRect(k.x - 8, caiu ? k.y + 1 : k.y - 19, 16, 18);
+  txt("Quadro de luz", k.x + 14, k.y + 42, 13.5, caiu ? "#ffb5a4" : aceso(5) ? "#1d1405" : "#8092b5", "center");
+  if (casa.moedas >= precoQuadro() && S.energia) seta(k.x + 38, k.y - 3 * pulsa, aceso(5));
+  // bicho: só os olhos, e só perto
+  const b = S.bicho, d = Math.abs(passosEntre(b.r, S.eu.r));
+  if (b.acordado && !aceso(b.r) && d <= 1) {
+    g.globalAlpha = d ? .55 : 1;
+    const gr = g.createRadialGradient(b.x, b.y, 3, b.x, b.y, 34); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, 34, 0, 7); g.fill();
+    if (Math.sin(agora / 900) > -.96) { g.fillStyle = "#f4f7ff"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(b.x + s * 8, b.y - 3, 4.2, 6, 0, 0, 7); g.fill() } }
+    g.globalAlpha = 1;
+  }
+  // jogador
+  const e = S.eu; g.globalAlpha = S.livre > 0 && Math.sin(agora / 60) > 0 ? .4 : 1;
+  g.beginPath(); g.arc(e.x, e.y, 14, 0, 7); g.fillStyle = "#58c4dd"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#07090d"; g.stroke();
+  g.beginPath(); g.arc(e.x + e.dx * 7, e.y + e.dy * 7, 4, 0, 7); g.fillStyle = "#07090d"; g.fill(); g.globalAlpha = 1;
+  if (S.escuro > .3 && S.livre <= 0 && S.bicho.acordado) { const vem = S.escuro >= N.farejo; g.lineWidth = 4; g.strokeStyle = vem ? "#ff5b3d" : "#f4f7ff"; g.beginPath(); g.arc(e.x, e.y, 21, -1.57, -1.57 + 6.283 * Math.min(1, S.escuro / N.farejo)); g.stroke(); if (vem) txt("ele vem", e.x, e.y - 34, 15, "#ff8a70", "center", 700) }
+  // dica no jogador
+  let dica = null;
+  const vale = precoDe(pt), falta = vale !== null && casa.moedas < vale ? `, faltam ${conto(Math.ceil(vale - casa.moedas))}` : "";
+  if (pt === "quadro") dica = S.energia ? `Q  a casa aguenta mais 1, por ${conto(vale)}${falta}` : "E  religar";
+  else if (aVenda(pt)) dica = `E  comprar por ${conto(vale)}${falta}`;
+  else if (pt?.bico) dica = `E  ${pt.on ? "desligar" : `ligar, gasta ${pt.carga}`}     Q  ${naoCabe(pt) ? "o quadro não aguenta mais um nível" : `nível ${nivel(pt.id) + 1}, por ${conto(vale)}`}`;
+  else if (pt) dica = "E  desligar";
+  if (S.ligou && !S.acendeu && S.energia && S.bicho.acordado && !aceso(S.eu.r)) dica = "L  acende a luz daqui";
+  if (TOQUE) { botoes(pt, vale); if (dica && !(aVenda(pt) || pt === "quadro" && S.energia || dica[0] === "L")) dica = null; if (dica) dica = dica.replace(/^[EQL]  /, "") }
+  if (dica) { g.font = `600 15px ${FONTE}`; const w = g.measureText(dica).width + 20, x = Math.min(Math.max(e.x - w / 2, 34), 926 - w), y = e.y + 22 > H - 34 ? e.y - 48 : e.y + 21; caixa(x, y, w, 27, 4); g.fillStyle = "#f3ead4"; g.fill(); txt(dica, x + w / 2, y + 14, 15, "#14110a", "center") }
+  S.voo.forEach(m => { if (m.v < 0) return; const u = m.v * m.v; dinheiro(m.x + (MAO.x - 14 - m.x) * u, m.y + (MAO.y - m.y) * u - 40 * Math.sin(Math.PI * m.v), 6) });
+  S.avisos.forEach(a => { g.globalAlpha = Math.min(1, a.v * 1.6); g.font = `700 17px ${FONTE}`; const w = g.measureText(a.txt).width / 2 + 8, x = Math.min(Math.max(a.x, 30 + w), 930 - w); g.lineWidth = 5; g.strokeStyle = "#07090d"; g.textAlign = "center"; g.textBaseline = "middle"; g.strokeText(a.txt, x, a.y); g.fillStyle = a.cor; g.fillText(a.txt, x, a.y); g.globalAlpha = 1 });
+  if (S.clarao > 0) { g.fillStyle = `rgba(255,214,124,${S.clarao})`; g.fillRect(0, TOPO, W, H - TOPO) }
+  g.restore();
+  painel(agora);
+}
+const MAO = { x: 700, y: 48 };
+function dinheiro(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = "#ffc64a"; g.fill(); g.lineWidth = 1.6; g.strokeStyle = "#7a5410"; g.stroke() }
+function seta(x, y, claro) { g.fillStyle = claro ? "#14521c" : "#9fe0a4"; g.beginPath(); [[0, -11], [9, 0], [3.5, 0], [3.5, 9], [-3.5, 9], [-3.5, 0], [-9, 0]].forEach(([a, b], i) => i ? g.lineTo(x + a, y + b) : g.moveTo(x + a, y + b)); g.fill() }
+function nomeia(a, s, cor) { const q = abs(a), c = COMODOS[a.r]; g.font = `600 13.5px ${FONTE}`; const w = g.measureText(s).width / 2 + 12; txt(s, Math.min(Math.max(q.x, c.x + w), c.x + CW - w), q.y + (a.y < 100 ? 36 : -34), 13.5, cor, "center") }
+let ultimoBotao = "";
+function botoes(pt, vale) {                      // no celular, os botões dizem o que vão fazer
+  const usa = pt === "quadro" ? S.energia ? "Usar" : "Religar" : aVenda(pt) ? `Comprar ${conto(vale)}` : pt ? pt.on ? "Desligar" : "Ligar" : "Usar";
+  const sobe = pt === "quadro" || pt?.bico ? `Melhorar ${conto(vale)}` : "Melhorar", nao = !pt || pt === "quadro" && S.energia, naoSobe = !(pt === "quadro" || pt?.bico) || casa.moedas < vale || naoCabe(pt);
+  const tudo = usa + sobe + nao + naoSobe; if (tudo === ultimoBotao) return; ultimoBotao = tudo;
+  $("bAgir").textContent = usa; $("bAgir").disabled = nao; $("bMelhora").textContent = sobe; $("bMelhora").disabled = naoSobe;
+}
+function painel(agora) {
+  const x0 = 30, y0 = 40, larg = 620, h = 44, c = carga(), estoura = c > N.limite, V = Math.max(12, N.limite + 4, Math.min(c, N.limite + 9)), s = larg / V;
+  txt(S.energia ? "Energia da casa" : "Sem energia: religue o quadro no corredor", x0, 20, 16, S.energia ? "#c8d2e6" : "#ff8a70");
+  txt(S.energia ? `${c} de ${N.limite}` : "", x0 + s * N.limite, 20, 16, estoura ? "#ff8a70" : "#ffc64a", "right", 700);
+  for (let i = 0; i < V; i++) { g.fillStyle = i < N.limite ? "#171d29" : "#241316"; g.fillRect(x0 + i * s + 1, y0, s - 2, h) }
+  const l = []; S.luz.forEach((v, i) => v && S.energia && l.push(["luz " + ["quarto", "sala", "cozinha", "área", "banheiro", "corredor"][i], N.luz, "#f3ead4"]));
+  S.apar.forEach(a => a.on && l.push([a.curto, a.carga, a.bico && !a.dele ? "#ffc64a" : "#ff5b3d"])); l.sort((a, b) => (a[2] === "#ff5b3d") - (b[2] === "#ff5b3d"));
+  let p = 0;
+  for (const [nome, q, cor] of l) {
+    if (p >= V) break; const w = Math.min(q, V - p) * s;
+    g.globalAlpha = estoura && Math.sin(agora / 60) > .2 ? .6 : 1; g.fillStyle = cor; g.fillRect(x0 + p * s + 1, y0, w - 2, h); g.globalAlpha = 1;
+    g.fillStyle = "rgba(0,0,0,.22)"; for (let k = 1; k < q && p + k < V; k++) g.fillRect(x0 + (p + k) * s - 1, y0, 2, h);
+    let tam = 13; g.font = `700 ${tam}px ${FONTE}`; while (tam > 9 && g.measureText(nome).width > w - 5) { tam -= .5; g.font = `700 ${tam}px ${FONTE}` } if (g.measureText(nome).width <= w - 2) txt(nome, x0 + p * s + w / 2, y0 + h / 2, tam, "#14110a", "center", 700); p += q;
+  }
+  g.fillStyle = "#ff5b3d"; g.fillRect(x0 + N.limite * s - 2, y0 - 8, 4, h + 16);
+  if (S.quente > 0) { g.fillStyle = "#ff5b3d"; g.fillRect(x0, y0 + h + 8, V * s * S.quente / N.aguenta, 7); txt("vai cair", x0 + V * s, 20, 16, "#ff8a70", "right", 700) }
+  // moedas e conta de luz
+  const v = conta(casa.noite, S.gasto), sobe = S.energia && S.apar.some(a => a.on && a.dele), ok = casa.moedas >= v, r = rendendo();
+  dinheiro(MAO.x - 14, MAO.y, 10 + 3 * S.pulo); txt(conto(casa.moedas), MAO.x + 4, MAO.y, 27 + 4 * S.pulo, "#ffc64a", "left", 700);
+  txt(r ? `+${conto(r)} por segundo` : "nada rendendo", MAO.x - 24, 20, 14, r ? "#9fe0a4" : "#8d9ab5");
+  g.fillStyle = "#171d29"; g.fillRect(MAO.x - 24, 72, 130, 7); g.fillStyle = ok ? "#9fe0a4" : "#ffc64a"; g.fillRect(MAO.x - 24, 72, 130 * Math.min(1, casa.moedas / v), 7);
+  txt(ok ? `dá para a conta: ${conto(v)}` : `conta de luz: ${conto(v)}`, MAO.x - 24, 91, 14, sobe ? "#ff8a70" : ok ? "#9fe0a4" : "#c8d2e6");
+  // relógio
+  const min = Math.min(360, S.t / N.noite * 360), hora = `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(Math.floor(min % 60 / 10) * 10).padStart(2, "0")}`;
+  txt(hora, 930, 44, 46, min > 300 ? "#ff8a70" : "#f3ead4", "right", 700); txt(`noite ${casa.noite}`, 930, 76, 14, "#8d9ab5", "right");
+  const gel = S.apar.find(a => a.id === "geladinho"), novato = casa.noite === 1 && !casa.jogadas, n = noticia();
+  let dica = "";
+  if (!S.ligou) dica = "Aperte E no quadro de luz. Ande com as setas ou WASD.";
+  else if (novato && !S.pegouMoeda && !gel.on && !gel.chao) dica = "Liga o geladinho, aqui no corredor, com E. Ligado, ele solta moeda a cada segundo.";
+  else if (novato && !S.pegouMoeda) dica = "As moedas caem do lado do aparelho. Passa perto para pegar.";
+  else if (novato && !S.comprou) dica = casa.moedas >= BICOS[0].nivel ? "Já dá para melhorar o geladinho: chega perto dele e aperta Q." : `Junta ${BICOS[0].nivel} moedas para melhorar o geladinho.`;
+  else if (S.bicho.acordado && !S.acendeu) dica = "O bicho acordou. Ele não entra em cômodo aceso, e no escuro ele te acha. Aperte L.";
+  else if (!S.desligou && S.apar.some(a => a.on && a.dele)) dica = "O que está vermelho foi ele que ligou: gasta energia e encarece a conta. Vai lá e desliga com E.";
+  else if (S.t > N.noite - 30 && !ok) dica = "A conta vence às 06:00. Corre pegar o que está no chão.";
+  else if (S.t < 45) dica = novato ? `Quadrado com preço é bico à venda. A conta de luz, ${conto(v)} moedas, vence às 06:00.` : n ? `${n.nome}: ${n.diz}` : "";
+  if (S.quente > 0) dica = "Passou do risco! Desliga um aparelho com E ou apaga uma luz com L, antes que a faixa vermelha encha.";
+  if (TOQUE) dica = dica.replace("Aperte E no", "Toque em Religar no").replace("Ande com as setas ou WASD.", "Para andar, arraste o dedo.").replace("corredor, com E.", "corredor.").replace("aperta Q", "toca em Melhorar").replace("Aperte L.", "Toque em Luz.").replace("desliga com E", "desliga").replace("aparelho com E", "aparelho").replace("luz com L", "luz");
+  if (dica) txt(dica, x0, 114, 16, S.quente > 0 ? "#ff8a70" : "#ffe9b8");
+}
+
+// ---------- Entrada ----------
+const parado = () => $("fim").classList.contains("mostra") || $("ajuda").classList.contains("mostra");
+let ultimaCompra = 0, dedo = 0;
+function segura() { ultimaCompra = performance.now(); const p = perto(); if (p === "quadro" || p?.bico) compra() } // segurar compra um nível atrás do outro
+const teclas = new Set(), pad = { x: 0, y: 0, id: null, ox: 0, oy: 0 };
+const mov = () => ({ x: (teclas.has("d") || teclas.has("arrowright")) - (teclas.has("a") || teclas.has("arrowleft")) + pad.x, y: (teclas.has("s") || teclas.has("arrowdown")) - (teclas.has("w") || teclas.has("arrowup")) + pad.y });
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase(); if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) { if (!parado()) e.preventDefault() }
+  som.abre(); if (parado()) return;
+  if (e.repeat) { if (k === "q" && performance.now() - ultimaCompra > 170) segura(); return }
+  if (k === "e" || k === " ") agir(); else if (k === "q") segura(); else if (k === "l" || k === "f") trocaLuz(); else if (k === "m") som.muda(); else teclas.add(k);
+});
+addEventListener("keyup", e => teclas.delete(e.key.toLowerCase()));
+addEventListener("pagehide", () => { if (S.ligou && !S.fim) salva() });
+addEventListener("blur", () => { clearInterval(dedo); teclas.clear(); S.pausa = true }); addEventListener("focus", () => S.pausa = false);
+addEventListener("pointerdown", () => { som.abre(); S.pausa = false });
+addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || e.target.closest("button")) return; pad.id = e.pointerId; pad.ox = e.clientX; pad.oy = e.clientY });
+addEventListener("pointermove", e => { if (e.pointerId !== pad.id) return; const x = (e.clientX - pad.ox) / 34, y = (e.clientY - pad.oy) / 34, m = Math.max(1, Math.hypot(x, y)); pad.x = x / m; pad.y = y / m });
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => { if (e.pointerId === pad.id) { pad.id = null; pad.x = pad.y = 0 } });
+document.getElementById("bAgir").addEventListener("pointerdown", e => { e.preventDefault(); som.abre(); agir() });
+$("bMelhora").addEventListener("pointerdown", e => { e.preventDefault(); som.abre(); segura(); clearInterval(dedo); dedo = setInterval(segura, 190) });
+for (const t of ["pointerup", "pointercancel", "pointerleave"]) $("bMelhora").addEventListener(t, () => clearInterval(dedo));
+document.getElementById("bLuz").addEventListener("pointerdown", e => { e.preventDefault(); som.abre(); trocaLuz() });
+$("bComo").addEventListener("click", ajuda); $("bAjuda").addEventListener("click", ajuda); $("bEntendi").addEventListener("click", () => $("ajuda").classList.remove("mostra"));
+$("bVai").addEventListener("click", comeca);
+$("bCopia").addEventListener("click", async () => { try { await navigator.clipboard.writeText(resultado()); $("bCopia").textContent = "Copiado, agora é só colar" } catch (e) { $("fN").textContent = resultado() } });
+$("bZera").addEventListener("click", () => {     // dois toques, e o que já foi jogado continua contado
+  if ($("bZera").textContent !== "Perder esta casa?") { $("bZera").textContent = "Perder esta casa?"; return }
+  casa = { ...vazia(), jogadas: casa.jogadas, dias: casa.dias, recorde: casa.recorde, seg: casa.seg }; comeca();
+});
+addEventListener("resize", () => { mede(); temMais() }); $("ajuda").addEventListener("scroll", temMais);
+
+let ultimo = 0;
+function quadro(agora) {
+  const dt = Math.min(.05, (agora - ultimo) / 1000 || 0); ultimo = agora;
+  if (!S.pausa && !parado()) passo(dt, mov());
+  if (!S.fim) som.zumbe(S.pausa || parado() ? 0 : carga() / N.limite * .05 * (S.quente > 0 ? 2 : 1));
+  desenha(agora);
+  if (S.pausa && !parado()) { g.fillStyle = "rgba(7,9,13,.6)"; g.fillRect(0, 0, W, H); txt("Pausado. Clique para voltar.", W / 2, H / 2, 28, "#f3ead4", "center") }
+  requestAnimationFrame(quadro);
+}
+nova(); mede(); requestAnimationFrame(quadro);
+(TOQUE ? $("toque") : $("palco")).prepend($("bAjuda"));
+if (casa.jogadas) tela("A casa está te esperando", "", false); else ajuda();
+window.jogo = { get S() { return S }, N, BASE, CONTA, NIVEL, QUADRO_PRECO, BICOS, MODELO, nova, passo, agir, compra, trocaLuz, carga, aceso, abs, monte, perto, preco, precoQuadro, naoCabe, conta, conto, nivel, rendeNo, cargaNo, vitrine, rendeCheia, PORTAS, COMODOS, QUADRO, passosEntre, comeca, zera() { casa = vazia(); nova() }, get casa() { return casa } };
+</script>
+</body>
+</html>
